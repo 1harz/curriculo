@@ -1,43 +1,36 @@
-# Currículo | Raul Falluh
+# Raul Falluh — Currículo & Portfólio Interativo
 
-Bem-vindo ao meu site de currículo! Aqui, você encontrará informações sobre minha formação, experiências e habilidades de maneira visual e interativa.
+Aplicação full-stack em **React 19 + Vite + Three.js + Lenis + Express + Socket.IO + SQLite** (`node:sqlite` nativo do Node 24), com estética editorial **papel & tinta** no modo claro e **noite & glitter champagne** no modo escuro.
 
-## Visão Geral
+## Destaques da Experiência
 
-Este site foi desenvolvido com HTML, CSS e JavaScript, seguindo um design responsivo e moderno. O objetivo é apresentar meu currículo de forma atraente e acessível em qualquer dispositivo.
+- **Simulação WebGL de Tinta & Champagne**: Hero e Footer interativos com advecção por curl-noise — mova o cursor para agitar o fluido, clique para pingar novas gotas e compartilhe ondas em tempo real com outros visitantes via Socket.IO.
+- **Showcase 3D em Three.js**: Transições de projetos por revelação em tinta/darkroom dirigidas pelo scroll, curvatura 3D, ondas sob o cursor e partículas de tinta.
+- **Retrato Darkroom**: Retrato na seção Sobre que se revela organicamente na tinta/champagne e se recompõe ao passar o mouse.
+- **Alternância de Tema com View Transition**: Spill circular saindo do botão flutuante + partículas de tinta/estrelas champagne.
+- **Cursor Líquido SVG (Goo Filter)** + **Dock de Vidro Fosco** + **Tipografia Cinética & Marquee por Velocidade de Scroll**.
+- **Backend Real em Produção**:
+  - `GET /health` e `GET /api/stats` — presença online em tempo real e contador persistente em SQLite.
+  - `GET /api/notes` e `POST /api/notes` — mural interativo (*Deixe uma marca na tinta*) com broadcast ao vivo via Socket.IO.
+  - `POST /api/contact` — armazenamento em SQLite + envio SMTP opcional via Nodemailer.
 
-## Design
+## Executar Localmente
 
-O design do site foi inspirado na estética minimalista e moderna, com uma paleta de cores suave que se adapta ao tema claro ou escuro, dependendo da sua preferência. Os principais elementos do design incluem:
+Requer **Node.js 22.12+** (recomendado Node.js 24).
 
-- **Tema Dinâmico:** Você pode utilizar o tema claro ou escuro de acordo com sua preferência.
-- **Efeito de Rolagem Suave:** Navegação suave entre seções para uma melhor experiência do usuário.
-- **Botão de Voltar ao Topo:** Facilita a navegação pela página.
+```sh
+npm install
+npm run dev
+```
 
-## Seções do Currículo
+- Frontend (Vite): `http://127.0.0.1:5173`
+- Backend API + Socket.IO: `http://127.0.0.1:3001`
 
-1. **Sobre Mim:** Uma breve introdução e visão geral do meu background.
-2. **Experiência:** Detalhes sobre minhas experiências anteriores.
-3. **Habilidades:** Lista das principais habilidades que possuo, com ênfase em desenvolvimento web e programação.
-4. **Formação:** Informações sobre minha educação, incluindo cursos e certificações.
-5. **Portifólio:** Aqui você será redirecionado para a minha pagina do github, onde eu mantenho todos os meus projetos.
-6. **Contato:** Um formulário de contato para que você possa entrar em contato comigo facilmente.
+## Build & Produção (VPS Ubuntu + EasyPanel)
 
-## Tecnologias Utilizadas
+```sh
+npm run build
+npm start
+```
 
-- **HTML5:** Estrutura básica do site.
-- **CSS3:** Estilização e layout responsivo.
-- **JavaScript:** Funcionalidades interativas e dinâmicas.
-- **Local Storage:** Armazenamento de preferências de tema.
-
-## Acesso ao Site
-
-Você pode acessar o site clicando no seguinte link: [Meu Currículo Online](https://1harz.github.io/curriculo/)
-
-## Contato
-
-Se você tiver alguma dúvida ou gostaria de entrar em contato, sinta-se à vontade para me enviar um e-mail em [raulfalluh@gmail.com](mailto:harzgeral@gmail.com).
-
----
-
-Agradeço por visitar meu site de currículo!
+O `Dockerfile` incluso compila o frontend React e sobe um único serviço Node 24 servindo `dist/`, `/api/*` e `/socket.io`, persistindo `curriculo.sqlite` em `/data`. Copie `.env.example` para `.env` se desejar ativar o envio de e-mail por SMTP.
