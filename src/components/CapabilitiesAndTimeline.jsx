@@ -60,6 +60,7 @@ export function CapabilitiesAndTimeline({ copy, motion }) {
   return (
     <>
       {/* Capabilities & Infrastructure Matrix */}
+      {copy.capabilities && (
       <section className="cap-sec" id="capabilities" ref={capRef} aria-labelledby="capTitle">
         <div className="wrap">
           <div className="sec-head">
@@ -128,6 +129,7 @@ export function CapabilitiesAndTimeline({ copy, motion }) {
           {hoverTag.text}
         </div>
       </section>
+      )}
 
       {/* Scroll-Scrubbed Career & Academic Trajectory */}
       <section className="exp-sec" id="experience" ref={tlSectionRef} aria-labelledby="expTitle">
