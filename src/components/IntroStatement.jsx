@@ -6,6 +6,7 @@ export function IntroStatement({ statement, motion }) {
   const sectionRef = useRef(null);
   const wordsRef = useRef([]);
   const barRef = useRef(null);
+  const textRef = useRef(null);
 
   const tokens = useMemo(() => statement.split(/(\s+)/), [statement]);
 
@@ -22,12 +23,17 @@ export function IntroStatement({ statement, motion }) {
       const r = section.getBoundingClientRect();
       const p = motion ? clamp(-r.top / Math.max(1, r.height - vh), 0, 1) : 1;
       const wordEls = wordsRef.current.filter(Boolean);
-      const k = clamp(p / 0.82, 0, 1) * (wordEls.length + 1);
+      const k = clamp(p / 0.72, 0, 1) * (wordEls.length + 1);
       wordEls.forEach((w, i) => {
         const o = clamp(k - i, 0, 1);
         w.style.opacity = motion ? (0.14 + o * 0.86).toFixed(3) : '1';
       });
       bar.style.setProperty('--p', p.toFixed(3));
+      // A frase vem de longe, enche a tela e atravessa a câmera no fim
+      const near = clamp((p - 0.84) / 0.16, 0, 1);
+      const text = textRef.current;
+      text.style.transform = motion ? `scale(${(0.8 + p * 0.24 + near * near * 3.2).toFixed(4)})` : '';
+      text.style.opacity = motion ? clamp(1 - near * 1.35, 0, 1).toFixed(3) : '';
     };
 
     const queue = () => {
@@ -52,7 +58,7 @@ export function IntroStatement({ statement, motion }) {
   return (
     <section className="intro" id="intro" ref={sectionRef} aria-label="Introduction">
       <div className="intro-pin">
-        <p className="statement">
+        <p className="statement" ref={textRef}>
           {tokens.map((part, idx) => {
             if (/^\s+$/.test(part)) return part;
             const currentIdx = wordIdx++;

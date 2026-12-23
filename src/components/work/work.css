@@ -1,0 +1,54 @@
+/* ===== Projetos em zoom infinito ===== */
+.wz { position: relative; height: calc((var(--total) + 1) * 100vh); }
+.wz-pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 540px; overflow: hidden; }
+.wz-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; pointer-events: none; }
+
+.wz-page { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.wz-heading { margin: 0; font-weight: 400; text-transform: uppercase; letter-spacing: -.025em; line-height: .84; font-size: min(12.4vw, 25vh); white-space: nowrap; }
+.wz-heading span { position: absolute; }
+.wz-w1 { left: var(--gut); top: 7%; transform: translateX(calc(var(--come, 0) * -.35vw)); }
+.wz-w2 { right: var(--gut); bottom: 7%; transform: translateX(calc(var(--come, 0) * .35vw)); }
+.wz-lead { position: absolute; left: var(--gut); top: 50%; width: min(260px, 22vw); margin: 0; font-size: var(--t-lead); line-height: 1.4; }
+.wz-gate { position: absolute; left: 33%; top: 33%; width: 34%; height: 34%; }
+
+.wz-hit { position: absolute; inset: 0; z-index: 2; width: 100%; cursor: pointer; }
+.wz-item {
+  position: absolute; z-index: 3; left: var(--gut); bottom: calc(clamp(28px, 6vh, 64px) + env(safe-area-inset-bottom)); width: min(620px, 50vw);
+  color: #fff; visibility: hidden; transform-origin: 90% 10%; will-change: transform, opacity; pointer-events: none;
+}
+.wz-item button { pointer-events: auto; }
+.wz-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 18px; font-size: 14px; opacity: .85; }
+.wz-meta .live { display: inline-flex; align-items: center; gap: 8px; }
+.wz-meta i { width: 7px; height: 7px; border-radius: 50%; background: #7ee2a8; animation: wPulse 1.8s ease-in-out infinite; }
+.wz-name { margin: 0 0 22px; font-weight: 400; font-size: clamp(46px, min(7.4vw, 15vh), 132px); line-height: .92; letter-spacing: -.03em; text-transform: uppercase; }
+.wz-mask { display: block; overflow: hidden; padding: .05em .04em .03em 0; }
+.wz-mask > span { display: inline-block; transform: translateY(112%) rotate(4deg); transform-origin: 0 100%; transition: transform .85s cubic-bezier(.16, 1, .3, 1) calc(var(--i) * 90ms); white-space: nowrap; }
+.wz-item.in .wz-mask > span { transform: none; }
+.wz-line { margin: 0 0 18px; max-width: 40ch; font-size: var(--t-lead); line-height: 1.45; }
+.wz-stack { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 26px; max-width: 460px; font-family: var(--mono); font-size: 12px; opacity: .8; }
+.wz-cta { display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 24px; border-radius: 100px; background: #fff; color: #111; font-size: 15px; transition: gap .35s var(--ease); }
+.wz-cta:hover { gap: 20px; }
+.wz-cta i { font-style: normal; }
+
+.wz-next { position: absolute; z-index: 4; left: 0; top: 0; padding: 8px 14px 9px; border-radius: 10px; background: rgba(12,13,17,.62); backdrop-filter: blur(10px); text-align: left; color: #fff; font-size: 16px; line-height: 1.25; visibility: hidden; white-space: nowrap; }
+.wz-next small { display: block; font-size: 12px; opacity: .8; }
+
+.wz-hud { position: absolute; z-index: 4; right: var(--gut); bottom: 118px; padding: 10px 14px; border-radius: 12px; background: rgba(12,13,17,.5); backdrop-filter: blur(10px); color: #fff; visibility: hidden; }
+.wz-hud ol { display: grid; gap: 2px; justify-items: end; }
+.wz-hud button { display: flex; align-items: center; gap: 12px; min-height: 30px; color: inherit; font-size: 13px; opacity: .7; transition: opacity .3s; }
+.wz-hud button:hover, .wz-hud button[aria-current] { opacity: 1; }
+.wz-hud i { width: 34px; height: 2px; background: linear-gradient(90deg, #fff calc(var(--f, 0) * 100%), rgba(255,255,255,.32) 0); }
+
+@media (max-width: 960px), (max-aspect-ratio: 85/100) {
+  .wz-heading { font-size: min(13vw, 14vh); }
+  .wz-w1 { top: 14%; }
+  .wz-w2 { bottom: 16%; }
+  .wz-lead { top: auto; bottom: 9%; width: auto; right: var(--gut); font-size: 16px; }
+  .wz-gate { left: 25%; top: 27%; width: 50%; height: 44%; }
+  .wz-item { right: var(--gut); width: auto; bottom: calc(96px + env(safe-area-inset-bottom)); transform-origin: 50% -20%; }
+  .wz-name { font-size: clamp(38px, 12.5vw, 84px); margin-bottom: 14px; }
+  .wz-line { font-size: 16px; }
+  .wz-stack { font-size: 11px; margin-bottom: 20px; }
+  .wz-hud { top: 84px; bottom: auto; }
+  .wz-hud button span { display: none; }
+}

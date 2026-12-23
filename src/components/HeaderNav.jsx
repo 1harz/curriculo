@@ -36,7 +36,7 @@ export function HeaderNav({
 
     const onScroll = () => {
       const hero = document.getElementById('top');
-      const past = hero ? hero.getBoundingClientRect().bottom < 60 : window.scrollY > window.innerHeight * 0.9;
+      const past = window.scrollY > window.innerHeight * 0.9 && !(hero && hero.getBoundingClientRect().bottom > window.innerHeight * 0.6);
       setDockVisible(past);
       if (!past) setDockOpen(false);
 

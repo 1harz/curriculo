@@ -4,11 +4,12 @@ import { COPY } from './data/content';
 import { InkLoader } from './components/InkLoader';
 import { InkCursor } from './components/InkCursor';
 import { HeaderNav } from './components/HeaderNav';
-import { HeroPool } from './components/HeroPool';
+import { TechStory } from './components/story/TechStory';
 import { IntroStatement } from './components/IntroStatement';
-import { WorkShowcase } from './components/WorkShowcase';
+import { WorkZoom } from './components/work/WorkZoom';
 import { VelocityBand } from './components/VelocityBand';
 import { CapabilitiesAndTimeline } from './components/CapabilitiesAndTimeline';
+import { Recede } from './components/Recede';
 import { AboutPortrait } from './components/AboutPortrait';
 import { LiveInkWall } from './components/LiveInkWall';
 import { FooterPool } from './components/FooterPool';
@@ -271,8 +272,9 @@ export default function App() {
       />
 
       <main id="main">
-        <HeroPool
+        <TechStory
           copy={copy}
+          lang={lang}
           motion={motion}
           dark={dark}
           loaderDone={loaderDone}
@@ -280,12 +282,14 @@ export default function App() {
           onEmitDrop={emitDrop}
           poolRef={heroPoolRef}
           stats={stats}
+          lenisRef={lenisRef}
         />
 
         <IntroStatement statement={copy.intro.statement} motion={motion} />
 
-        <WorkShowcase
+        <WorkZoom
           copy={copy}
+          lang={lang}
           motion={motion}
           dark={dark}
           onSelectProject={setSelectedProject}
@@ -296,16 +300,20 @@ export default function App() {
 
         <CapabilitiesAndTimeline copy={copy} motion={motion} />
 
-        <AboutPortrait copy={copy} motion={motion} dark={dark} />
+        <Recede motion={motion}>
+          <AboutPortrait copy={copy} motion={motion} dark={dark} />
+        </Recede>
 
-        <LiveInkWall
-          copy={copy}
-          motion={motion}
-          stats={stats}
-          notes={notes}
-          connected={connected}
-          onSubmitNote={submitNote}
-        />
+        <Recede motion={motion}>
+          <LiveInkWall
+            copy={copy}
+            motion={motion}
+            stats={stats}
+            notes={notes}
+            connected={connected}
+            onSubmitNote={submitNote}
+          />
+        </Recede>
 
         <FooterPool
           copy={copy}
