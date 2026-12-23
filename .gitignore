@@ -1,2 +1,8 @@
-server/node_modules/
-server/*.log
+node_modules/
+dist/
+/data/
+.env
+.env.local
+*.log
+.DS_Store
+Claude outputs/
