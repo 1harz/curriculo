@@ -8,7 +8,6 @@ export function HeaderNav({
   lang,
   onToggleLang,
   motion,
-  onToggleMotion,
   dark,
   onToggleTheme,
   onNavigate,
@@ -105,7 +104,7 @@ export function HeaderNav({
         <a
           className="name-stack"
           href="#top"
-          aria-label="Raul Falluh, início"
+          aria-label="Raul Falluh"
           onClick={(e) => handleLinkClick(e, '#top')}
         >
           <span>
@@ -129,17 +128,6 @@ export function HeaderNav({
             aria-label={lang === 'pt' ? 'Switch to English' : 'Mudar para Português'}
           >
             <RollText>{lang === 'pt' ? 'EN' : 'PT'}</RollText>
-          </button>
-          <button
-            type="button"
-            className="nav-motion"
-            aria-pressed={motion ? 'true' : 'false'}
-            onClick={onToggleMotion}
-          >
-            <RollText>{copy.nav.motion}</RollText>
-            <span className="nav-sw" aria-hidden="true">
-              <span className="nav-knob" />
-            </span>
           </button>
         </nav>
 
@@ -227,17 +215,6 @@ export function HeaderNav({
 
         <div className="menu-foot">
           <div className="toggles">
-            <button
-              type="button"
-              className="motion"
-              aria-pressed={motion ? 'true' : 'false'}
-              onClick={onToggleMotion}
-            >
-              <span className="sw" aria-hidden="true">
-                <span className="knob" />
-              </span>
-              <span>{copy.nav.animations}</span>
-            </button>
             <button
               type="button"
               className="motion"

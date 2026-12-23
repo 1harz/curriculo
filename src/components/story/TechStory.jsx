@@ -123,11 +123,23 @@ export function TechStory({ copy, lang, motion, dark, loaderDone, onNavigate, on
       const items = box.querySelectorAll('li');
       const lines = box.querySelectorAll('path');
       const dots = box.querySelectorAll('circle');
-      const x = W - Math.max(230, W * 0.185);
-      let y = 0;
+      const x = W - Math.max(290, W * 0.2);
+      // Cada rótulo ocupa a altura do seu texto; o bloco todo cabe entre o menu e o rodapé
+      const hs = Array.from(items, (el) => el.offsetHeight + 14);
+      const ys = [];
+      let next = 110;
+      anchors.forEach((a, i) => {
+        ys[i] = Math.max(a.y - 10, next);
+        next = ys[i] + hs[i];
+      });
+      let limit = H - 40;
+      for (let i = ys.length - 1; i >= 0; i--) {
+        ys[i] = Math.min(ys[i], limit - hs[i]);
+        limit = ys[i];
+      }
       anchors.forEach((a, i) => {
         const k = clamp(show * 2.2 - i * 0.2);
-        y = Math.max(a.y, y + 58);
+        const y = ys[i] + 10;
         items[i].style.transform = `translate(${x}px, ${(y - 20).toFixed(1)}px)`;
         items[i].style.opacity = k;
         const mid = a.x + (x - 14 - a.x) * 0.55;
@@ -207,7 +219,7 @@ export function TechStory({ copy, lang, motion, dark, loaderDone, onNavigate, on
         }
         if (still) scene.skipIntro();
         scene.measure(ms);
-        const anchors = exit < 1 ? scene.frame(still ? 0 : dt, { ready: readyRef.current, t, dive }) : null;
+        const anchors = exit < 1 ? scene.frame(still ? 0 : dt, { ready: readyRef.current, t, dive, elapsed: ms / 1000 }) : null;
         drawParts(anchors, still ? 0 : smooth(clamp(t[0] * 2 - 1)) * (1 - clamp(t[1] * 4)));
       }
     };
@@ -321,9 +333,6 @@ export function TechStory({ copy, lang, motion, dark, loaderDone, onNavigate, on
           <Headline roles={copy.hero.roles} ready={loaderDone} motion={motion} />
           <div className="st-foot">
             <span>
-              {copy.hero.whoLine1}
-              <br />
-              {copy.hero.whoLine2}
               {stats?.online > 0 && stats?.totalVisits > 0 && (
                 <span className="hero-pulse">
                   <i /> {stats.online} online · {stats.totalVisits} {copy.wall.visitsLabel}
@@ -396,10 +405,12 @@ export function TechStory({ copy, lang, motion, dark, loaderDone, onNavigate, on
             ))}
           </svg>
           <ul>
-            {OVERVIEW[lang].parts.map(([name, tech]) => (
+            {OVERVIEW[lang].parts.map(([name, lines]) => (
               <li key={name}>
                 <b>{name}</b>
-                <span>{tech}</span>
+                {lines.map((line) => (
+                  <span key={line}>{line}</span>
+                ))}
               </li>
             ))}
           </ul>
@@ -418,7 +429,7 @@ export function TechStory({ copy, lang, motion, dark, loaderDone, onNavigate, on
           <span className="st-card-body" key={active}>
             <span className="st-card-top">
               <b>{area ? area[lang].tab : ui.card}</b>
-              <em>{area ? `${area.stack.length} ${ui.tools}` : '2021 —'}</em>
+              <em>{area ? `${area.stack.length} ${ui.tools}` : lang === 'en' ? 'Since 2022' : 'Desde 2022'}</em>
             </span>
             <span className="st-card-cta">{area ? ui.projects : ui.cardSub} →</span>
           </span>

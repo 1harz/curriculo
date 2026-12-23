@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { MagneticPill } from './MagneticPill';
+import { useFieldErrors } from './useFieldErrors';
 
 export function LiveInkWall({ copy, motion, stats, notes, connected, onSubmitNote }) {
   const [author, setAuthor] = useState('');
@@ -8,9 +9,12 @@ export function LiveInkWall({ copy, motion, stats, notes, connected, onSubmitNot
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
 
+  const form = useFieldErrors(copy.formErrors);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (submitting) return;
+    if (!form.check({ wallAuthor: [author], wallMsg: [message] })) return;
     setSubmitting(true);
     setFeedback({ type: '', text: '' });
     try {
@@ -20,7 +24,7 @@ export function LiveInkWall({ copy, motion, stats, notes, connected, onSubmitNot
       setMessage('');
       setFeedback({ type: 'ok', text: copy.wall.success });
     } catch (err) {
-      setFeedback({ type: 'err', text: err.message || 'Erro ao salvar mensagem.' });
+      setFeedback({ type: 'err', text: copy.wall.error });
     } finally {
       setSubmitting(false);
     }
@@ -28,7 +32,7 @@ export function LiveInkWall({ copy, motion, stats, notes, connected, onSubmitNot
 
   const formatTime = (iso) => {
     try {
-      return new Intl.DateTimeFormat('pt-BR', {
+      return new Intl.DateTimeFormat(document.documentElement.lang || 'pt-BR', {
         day: '2-digit',
         month: 'short',
         hour: '2-digit',
@@ -68,18 +72,22 @@ export function LiveInkWall({ copy, motion, stats, notes, connected, onSubmitNot
         </div>
 
         <div className="wall-grid">
-          <form className="wall-form" onSubmit={handleSubmit}>
+          <form className="wall-form" onSubmit={handleSubmit} noValidate>
             <div className="field">
               <label htmlFor="wallAuthor">{copy.wall.formAuthor}</label>
               <input
                 id="wallAuthor"
                 type="text"
-                required
+                {...form.field('wallAuthor')}
                 maxLength={42}
                 value={author}
-                onChange={(e) => setAuthor(e.target.value)}
+                onChange={(e) => {
+                  setAuthor(e.target.value);
+                  form.clear('wallAuthor');
+                }}
                 placeholder={copy.wall.formAuthorPh}
               />
+              {form.hint('wallAuthor')}
             </div>
 
             <div className="field">
@@ -98,13 +106,17 @@ export function LiveInkWall({ copy, motion, stats, notes, connected, onSubmitNot
               <label htmlFor="wallMsg">{copy.wall.formMessage}</label>
               <textarea
                 id="wallMsg"
-                required
+                {...form.field('wallMsg')}
                 rows={3}
                 maxLength={220}
                 value={message}
-                onChange={(e) => setMessage(e.target.value)}
+                onChange={(e) => {
+                  setMessage(e.target.value);
+                  form.clear('wallMsg');
+                }}
                 placeholder={copy.wall.formMessagePh}
               />
+              {form.hint('wallMsg')}
             </div>
 
             <div className="wall-actions">
@@ -130,7 +142,7 @@ export function LiveInkWall({ copy, motion, stats, notes, connected, onSubmitNot
                     {n.role && <span className="note-role">{n.role}</span>}
                     <time className="meta">{formatTime(n.created_at)}</time>
                   </div>
-                  <p className="note-msg">{n.message}</p>
+                  <p className="note-msg">{n.author === 'Raul Falluh' && n.message.startsWith('Que bom ter você aqui') ? copy.wall.welcome : n.message}</p>
                 </article>
               ))
             )}

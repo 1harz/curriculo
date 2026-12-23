@@ -231,6 +231,9 @@ export function createStoryScene({ backCanvas, frontCanvas, dark = false }) {
   let wave = 99;
   let travel = 0;
   const anchorsOut = machine.anchors.map(() => ({ x: 0, y: 0 }));
+  // A tela já nasce desenhada: enquanto as peças chegam ela não fica apagada
+  drawScreen(machine.screenCanvas.getContext('2d'), 0, 0, true);
+  machine.screenTex.needsUpdate = true;
 
   function push(nx, ny, power = 1) {
     cards.forEach((c) => {
@@ -333,20 +336,23 @@ export function createStoryScene({ backCanvas, frontCanvas, dark = false }) {
       const near = Math.exp(-((k.x - px) ** 2 + (k.z - pz) ** 2) * 16);
       const ring = Math.exp(-((Math.hypot(k.x, k.z + 0.3) - wave) ** 2) * 18) * (wave < 3 ? 1 : 0);
       press[i] = Math.max(near, damp(press[i], 0, 9, dt));
-      const inn = clamp(intro * 2.6 - 0.9 - (i / list.length) * 0.5);
+      // As teclas só aparecem e caem depois que a tampa abriu, para não cruzar com ela
+      const inn = clamp(intro * 5 - 3.1 - (i / list.length) * 0.7);
+      const has = inn > 0 ? 1 : 0;
       const y = 0.071 - press[i] * 0.013 + ring * 0.09 + (1 - outCubic(inn)) * 2.6
         + over * (0.16 + 0.11 * Math.sin(k.x * 2.6 + k.z * 3 - time * 1.4));
-      caps.setMatrixAt(i, mtx.makeScale(k.w, 0.03, k.d).setPosition(k.x, y, k.z));
-      glyphs.setMatrixAt(i, mtx.makeScale(k.d < 0.1 ? 0.62 : 1, 1, k.d < 0.1 ? 0.62 : 1).setPosition(k.x, y + 0.0158, k.z));
+      caps.setMatrixAt(i, mtx.makeScale(k.w * has, 0.03 * has, k.d * has).setPosition(k.x, y, k.z));
+      glyphs.setMatrixAt(i, mtx.makeScale((k.d < 0.1 ? 0.62 : 1) * has, has, (k.d < 0.1 ? 0.62 : 1) * has).setPosition(k.x, y + 0.0158, k.z));
     });
     caps.instanceMatrix.needsUpdate = true;
     glyphs.instanceMatrix.needsUpdate = true;
   }
 
   /** t: progresso 0..1 de cada etapa; dive: mergulho no chip 0..1 */
-  function frame(dt, { ready, t, dive }) {
+  function frame(dt, { ready, t, dive, elapsed = dt }) {
     time += dt;
-    if (ready) intro = Math.min(1, intro + dt / 2.7);
+    // A montagem segue o relógio, não a contagem de quadros: numa máquina lenta ela não se arrasta
+    if (ready) intro = Math.min(1, intro + Math.min(elapsed, 0.25) / 2.7);
     eased.x = damp(eased.x, clamp(pointer.x, -1, 1) * (pointer.x > 2 ? 0 : 1), 3.5, dt);
     eased.y = damp(eased.y, clamp(pointer.y, -1, 1) * (pointer.x > 2 ? 0 : 1), 3.5, dt);
     drawCards(dt, t[0]);
@@ -387,15 +393,17 @@ export function createStoryScene({ backCanvas, frontCanvas, dark = false }) {
     /* peças */
     machine.root.rotation.y = cam.spin + drag * lerp(1, 0.12, macro);
     machine.root.position.y = Math.sin(time * 0.8) * 0.03 * (1 - macro);
+    // Montagem: cada peça desce de cima e pousa sobre a anterior. Como a de cima está sempre
+    // mais atrasada (e sem passar do ponto), ela nunca atravessa a de baixo. Só gira na horizontal.
     machine.layers.forEach((g, i) => {
       const p = clamp(intro * 1.9 - 0.12 * (i + 1));
-      const e = backOut(p, 0.9);
-      const wide = (1 - e) * (i % 2 ? -1 : 1);
-      g.position.set(wide * 3.4, cam.lift[i] + (1 - e) * (i - 1.6) * 1.7, wide * 1.2);
-      g.rotation.set(wide * 0.9, wide * 1.6, wide * 0.5);
+      const rest = 1 - outCubic(p);
+      const side = rest * rest * (i % 2 ? -1 : 1);
+      g.position.set(side * 3.4, cam.lift[i] + rest * 5, side * 1.2);
+      g.rotation.set(0, side * 1.6, 0);
       g.visible = p > 0.01 && cam.lift[i] > -2.3 && (i < 3 || cam.lift[i] < (i === 4 ? 3.55 : 3.15));
     });
-    machine.lid.rotation.x = lerp(rad(90), rad(90 - cam.lid), smoother(clamp((intro - 0.42) / 0.5)));
+    machine.lid.rotation.x = lerp(rad(90), rad(90 - cam.lid), smoother(clamp((intro - 0.36) / 0.32)));
     drawKeys(dt, on(0), idx === 0 || idx === 2);
 
     /* camadas que saem da tela */

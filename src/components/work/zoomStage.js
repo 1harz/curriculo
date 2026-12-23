@@ -50,6 +50,14 @@ export function createZoomStage(canvas, items) {
         t.anisotropy = 4;
         t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
         lv.tex = t;
+        // Foto trocada por uma de outro tamanho: a janela vai para o centro dela
+        const { width: iw, height: ih } = t.image;
+        const [sw, sh] = lv.portal.size;
+        if (iw !== sw || ih !== sh) {
+          const [x0, y0, x1, y1] = [iw * 0.4, ih * 0.36, iw * 0.6, ih * 0.56];
+          lv.portal = { size: [iw, ih], base: [0, 0, iw, ih], quad: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], screen: true };
+          if (W > 1) resize(W, H, gate);
+        }
       });
       return lv;
     }),

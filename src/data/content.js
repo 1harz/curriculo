@@ -1,4 +1,4 @@
-// Textos do site (PT/EN). Recriado a partir do currículo da branch main: revise antes de publicar.
+// Textos do site em português e inglês.
 export const CONTACT = {
   "email": "raulfalluh@gmail.com",
   "whatsappUrl": "https://wa.me/5561984078564",
@@ -13,9 +13,22 @@ export const CONTACT = {
   }
 };
 
+// Outros projetos (os quadrados). Preencha "url" para o quadrado virar link.
+// Foto opcional: public/images/sites/<id>.jpg
+export const OTHER_SITES = [
+  { id: 'samir', name: 'Samir', url: 'https://1harz.com/samir', colors: ['#2b2e3a', '#0d0e13'] },
+  { id: 'hrz-studio', name: 'HRZ Studio', url: 'https://1harz.com/Hrzstudio', colors: ['#6530c9', '#2b115f'] },
+  { id: 'wolfex', name: 'Wolfex', url: 'https://wolfex.com.br', colors: ['#2446d8', '#101f6e'] },
+  { id: 'braga-bmx', name: 'Braga BMX', url: 'https://bragabmx.vercel.app/', colors: ['#c2410c', '#6e1d06'] },
+  { id: 'soli-pizzas', name: 'Soli Pizzas', url: 'https://solipizzas.com.br', colors: ['#b3202e', '#57070f'] },
+  { id: 'jennifer-personal', name: 'Jennifer Personal', url: 'https://jenniferpersonal.com', colors: ['#c02675', '#5b0b37'] },
+  { id: 'bmw', name: 'BMW', url: 'https://bmw-five-coral.vercel.app/', colors: ['#0b6fb8', '#06335a'] },
+  { id: 'pdfmax', name: 'PDFMax', url: 'https://1harz.com/pdfmax', colors: ['#0b7a66', '#053b33'] },
+];
+
 export const COPY = {
   "pt": {
-    "metaTitle": "Raul Falluh — Desenvolvedor Full Stack",
+    "metaTitle": "Raul Falluh | Desenvolvedor Full Stack",
     "loader": {
       "ink": "Compilando o portfólio",
       "dark": "Subindo os containers"
@@ -30,6 +43,10 @@ export const COPY = {
         [
           "CÓDIGO EM",
           "PRODUÇÃO."
+        ],
+        [
+          "APPS",
+          "MOBILE."
         ],
         [
           "DEVOPS &",
@@ -49,12 +66,12 @@ export const COPY = {
       "scroll": "Role"
     },
     "intro": {
-      "statement": "Construo sistemas que aguentam o dia a dia: do banco de dados à tela, do deploy ao monitoramento, com integrações fiscais que não podem falhar."
+      "statement": "Construo sistemas escaláveis com as tecnologias mais atuais do mercado. Atuo em todo o processo, da descoberta do produto ao deploy e ao suporte."
     },
     "work": {
       "label": "Projetos",
       "heading": "Projetos selecionados",
-      "lead": "O que eu construo e mantenho.",
+      "lead": "Do primeiro requisito ao deploy.",
       "hint": "Passe o mouse na imagem",
       "ctaDefault": "Ver projeto",
       "filters": [
@@ -78,59 +95,74 @@ export const COPY = {
       "items": [
         {
           "id": "logistica",
-          "name": "Sistemas Logísticos",
-          "role": "Full Stack",
+          "name": "Wolfex",
+          "role": "Engenheiro Full Stack e Tech Lead",
           "status": "Em produção",
-          "line": "ERP, TMS e WMS críticos, com documentos fiscais e dashboards.",
+          "line": "Sistema logístico completo, com atuação em todas as frentes: da análise de requisitos e da primeira linha de código até o deploy.",
           "cta": "Ver detalhes",
-          "image": "./images/work-wolfex.jpg",
-          "year": "2025 — hoje",
+          "image": "./images/projetos/wolfex.jpg",
+          "year": "2025 até hoje",
           "context": "MH Gestão Empresarial | Braslog",
           "highlights": [
-            "Emissão e processamento de CT-e, NF-e e NFS-e",
-            "APIs REST documentadas com Swagger",
-            "Autenticação com controle de acesso por perfil (RBAC)"
+            "Rotinas que levavam 15 minutos passaram a levar 8 segundos",
+            "Automações de alertas",
+            "Integração com bancos, APIs fiscais, monitoramento de frota e visão computacional",
+            "Integrações complexas com os mais diversos serviços",
+            "Mais de 150 usuários atendidos",
+            "Controle de acesso por perfil (RBAC)"
           ],
           "stack": [
             "React",
-            "TypeScript",
             "NestJS",
-            "Fastify",
+            "Prisma",
             "PostgreSQL",
-            "Prisma"
+            "Redis",
+            "BullMQ",
+            "MinIO",
+            "Docker"
           ],
           "roles": [
             "fullstack",
             "integrations"
           ],
-          "href": null
+          "href": "https://mh.wolfex.com.br"
         },
         {
           "id": "infra",
-          "name": "DevOps & Infra",
-          "role": "DevOps",
-          "status": "Em produção",
-          "line": "Containers, observabilidade e deploys.",
+          "name": "Maxfrio",
+          "role": "Desenvolvedor Full Stack",
+          "status": "",
+          "line": "Modernização de uma empresa pioneira em climatização em Brasília: site, marca e sistema de ordens de serviço com IA.",
           "cta": "Ver detalhes",
-          "image": "./images/work-infra.jpg",
+          "image": "./images/projetos/maxfrio.jpg",
           "year": "2026",
-          "context": "MH Gestão Empresarial",
+          "context": "MaxFrio Ar-Condicionado",
           "highlights": [
-            "Ambientes em Docker com Redis",
-            "Monitoramento com Grafana e Prometheus",
-            "Deploys em Vercel, Render e Neon"
+            "Landing page e manual de marca",
+            "Sistema interno de ordens de serviço (OS) integrado com IA",
+            "Técnicos conversam pelo WhatsApp com uma IA que gerencia a agenda deles",
+            "Administrativo acompanha o andamento dos atendimentos",
+            "Emissão fiscal, geração de boletos e dashboard financeiro",
+            "Tudo pelo WhatsApp ou pelo site"
           ],
           "stack": [
+            "React",
+            "TypeScript",
+            "Tailwind",
+            "GSAP",
+            "NestJS",
+            "TypeORM",
+            "PostgreSQL",
             "Docker",
-            "Redis",
-            "Grafana",
-            "Prometheus",
-            "Linux"
+            "WhatsApp API",
+            "Gemini"
           ],
           "roles": [
-            "infra"
+            "fullstack",
+            "infra",
+            "integrations"
           ],
-          "href": null
+          "href": "https://maxfriodf.com.br"
         },
         {
           "id": "nur",
@@ -139,11 +171,13 @@ export const COPY = {
           "status": "No ar",
           "line": "Servidor de corridas no FiveM, do código à gestão.",
           "cta": "Ver detalhes",
-          "image": "./images/work-nur.jpg",
-          "year": "2026 — hoje",
+          "image": "./images/projetos/nur.jpg",
+          "year": "2026 até hoje",
           "context": "Nur Racing",
           "highlights": [
-            "Desenvolvimento e administração do servidor"
+            "Desenvolvimento e administração do servidor",
+            "Modelagem 3D no Blender",
+            "Criação de sistema de tickets e bots de Discord"
           ],
           "stack": [
             "Lua",
@@ -151,7 +185,9 @@ export const COPY = {
             "Python",
             "Shell",
             "Vue.js",
-            "MariaDB"
+            "MariaDB",
+            "Blender",
+            "discord.py"
           ],
           "roles": [
             "fullstack",
@@ -161,26 +197,37 @@ export const COPY = {
         },
         {
           "id": "hrz",
-          "name": "HRZ Studio",
-          "role": "Fundador",
-          "status": "Ativo",
-          "line": "Estúdio próprio de desenvolvimento e experiências interativas.",
+          "name": "Coisas de Garagem",
+          "role": "Desenvolvedor Full Stack",
+          "status": "",
+          "line": "Plataforma de vendas de garagem com QR Code, pagamento via Pix e aplicativo mobile.",
           "cta": "Ver detalhes",
-          "image": "./images/work-hrz.jpg",
+          "image": "./images/projetos/coisas-de-garagem.jpg",
           "year": "2026",
-          "context": "HRZ Studio",
+          "context": "Coisas de Garagem",
           "highlights": [
-            "Projetos web e experiências interativas"
+            "Vendedores cadastram produtos com QR Code e acompanham as vendas",
+            "Pagamento via Pix com AbacatePay",
+            "App Android em Expo com leitura de QR Code pela câmera",
+            "API NestJS com Swagger, limite de requisições e métricas Prometheus",
+            "Testes automatizados e integração contínua"
           ],
           "stack": [
             "React",
-            "Three.js",
-            "GSAP"
+            "TypeScript",
+            "Tailwind",
+            "NestJS",
+            "Prisma",
+            "PostgreSQL",
+            "React Native",
+            "Expo",
+            "MinIO"
           ],
           "roles": [
-            "fullstack"
+            "fullstack",
+            "integrations"
           ],
-          "href": "https://1harz.com"
+          "href": "https://coisasdegaragem.com.br"
         }
       ],
       "drawer": {
@@ -195,88 +242,227 @@ export const COPY = {
     },
     "band": [
       "React",
+      "Vue.js",
       "TypeScript",
-      "Node.js",
       "NestJS",
+      "Python",
+      "React Native",
       "PostgreSQL",
       "Docker",
-      "Redis",
-      "Swagger",
+      "Design System",
       "IA & Automação"
     ],
     "capabilities": {
-      "label": "Competências",
-      "heading": "O que eu faço",
-      "lead": "Do front ao servidor.",
+      "label": "Sobre mim",
+      "heading": "Quem sou eu e o que desenvolvo",
+      "bio": [
+        "Meu nome é Raul Falluh, graduado em Ciência da Computação e desenvolvedor com 3 anos de experiência em desenvolvimento full stack. Tenho como guia da minha vida duas coisas: Deus e Dedicação.",
+        "Fora do universo da tecnologia, sou um entusiasta de mecânica automotiva e dedico parte do meu tempo à restauração de carros e motos antigas. Esse hobby me ensinou persistência, atenção aos detalhes e a importância de um trabalho bem executado. Também sou apaixonado por Fórmula 1, kart e motocross."
+      ],
       "groups": [
         {
           "index": "01",
           "title": "Frontend",
           "tag": "UI",
-          "summary": "Interfaces rápidas e dashboards.",
+          "summary": "Interfaces, dashboards e design systems.",
           "items": [
             "React",
-            "TypeScript",
             "Vue.js",
+            "TypeScript",
+            "JavaScript",
             "Vite",
             "Tailwind",
+            "Material UI",
             "Zustand",
+            "React Hook Form",
+            "Zod",
+            "React Router",
+            "Chart.js",
+            "Recharts",
+            "Leaflet",
+            "GSAP",
             "Three.js",
-            "GSAP"
+            "React Three Fiber",
+            "Framer Motion",
+            "Figma"
+          ],
+          "practices": [
+            "Construo e implanto design systems",
+            "Prototipo no Figma antes de codar",
+            "Estudo o UI/UX ideal para cada situação"
           ]
         },
         {
           "index": "02",
           "title": "Backend",
           "tag": "API",
-          "summary": "APIs, dados e segurança.",
+          "summary": "Node.js como base, NestJS como principal.",
           "items": [
             "Node.js",
             "NestJS",
             "Fastify",
-            "PostgreSQL",
             "Prisma",
+            "TypeORM",
+            "BullMQ",
             "JWT",
             "Passport",
-            "Swagger/OpenAPI"
+            "Python",
+            "FastAPI",
+            "Django",
+            "Flask",
+            "SQLAlchemy",
+            "Alembic",
+            "Pydantic",
+            "Lua",
+            "Luau",
+            "Rust (estudando)"
+          ],
+          "practices": [
+            "Arquitetura limpa e SOLID",
+            "Autenticação e controle de acesso por perfil (RBAC)",
+            "Filas para o que é lento, APIs documentadas com OpenAPI"
           ]
         },
         {
           "index": "03",
-          "title": "DevOps",
-          "tag": "Infra",
-          "summary": "Containers, cache e monitoramento.",
+          "title": "Banco de dados",
+          "tag": "Data",
+          "summary": "Modelagem, cache, arquivos e backup.",
           "items": [
-            "Docker",
+            "PostgreSQL",
+            "MariaDB",
+            "SQLite",
             "Redis",
-            "Grafana",
-            "Prometheus",
-            "Linux",
-            "Git"
+            "MinIO",
+            "SeaweedFS",
+            "Neon",
+            "Supabase",
+            "Databasus"
+          ],
+          "practices": [
+            "Modelagem e migrations versionadas",
+            "Rotina de backup dos bancos"
           ]
         },
         {
           "index": "04",
-          "title": "Mobile",
-          "tag": "App",
-          "summary": "Apps híbridos.",
+          "title": "DevOps",
+          "tag": "Infra",
+          "summary": "Deploy, segurança e monitoramento.",
           "items": [
-            "React Native",
-            "Expo",
-            "Capacitor",
-            "Android Studio"
+            "Docker",
+            "Docker Compose",
+            "EasyPanel",
+            "Linux",
+            "Nginx",
+            "GitHub Actions",
+            "Gitleaks",
+            "Semgrep",
+            "Grype",
+            "Grafana",
+            "Prometheus",
+            "Loki",
+            "Git",
+            "Vercel",
+            "Render"
+          ],
+          "practices": [
+            "Pipelines de CI/CD com lint, build e auditoria de segurança",
+            "Monitoramento com métricas e logs"
           ]
         },
         {
           "index": "05",
+          "title": "Mobile",
+          "tag": "App",
+          "summary": "Apps com Expo e React Native.",
+          "items": [
+            "React Native",
+            "Expo",
+            "EAS Build",
+            "Capacitor",
+            "Android Studio",
+            "WebView",
+            "Notificações push",
+            "QR Code"
+          ],
+          "practices": [
+            "Do protótipo ao APK",
+            "Uso de recursos nativos, como câmera e notificações"
+          ]
+        },
+        {
+          "index": "06",
+          "title": "Integrações",
+          "tag": "API",
+          "summary": "Fiscais, bancárias, de RH e de mensagens.",
+          "items": [
+            "CT-e",
+            "MDF-e",
+            "NF-e",
+            "NFS-e",
+            "SEFAZ",
+            "Focus NFe",
+            "CIOT",
+            "Banco do Brasil",
+            "Sicoob",
+            "Pix",
+            "Boletos",
+            "AbacatePay",
+            "ERPs",
+            "Sistemas de RH",
+            "Sascar",
+            "WhatsApp Cloud API (Meta)",
+            "Evolution API"
+          ],
+          "practices": [
+            "REST documentado com Swagger e OpenAPI",
+            "Segurança com JWT e RBAC"
+          ]
+        },
+        {
+          "index": "07",
+          "title": "IA e automação",
+          "tag": "AI",
+          "summary": "Agentes que tiram dúvidas e agem nos sistemas.",
+          "items": [
+            "Agentes de IA",
+            "LLMs",
+            "Gemini",
+            "Z.ai",
+            "Groq",
+            "Claude Code",
+            "Codex",
+            "Skills",
+            "Spec Driven Development",
+            "Orca (orca.dev)"
+          ],
+          "practices": [
+            "Crio e uso skills",
+            "Trabalho com IDEs multiagente e spec driven development"
+          ]
+        },
+        {
+          "index": "08",
           "title": "Práticas",
           "tag": "Craft",
-          "summary": "Código testável e fácil de manter.",
+          "summary": "Da descoberta do produto ao suporte.",
           "items": [
+            "Scrum",
+            "Kanban",
+            "Metodologias híbridas",
             "Clean Architecture",
             "SOLID",
-            "Scrum/Agile",
-            "UI/UX"
+            "Jest",
+            "Vitest",
+            "Playwright",
+            "DevSecOps",
+            "OpenAPI"
+          ],
+          "practices": [
+            "Descoberta do produto e levantamento de requisitos",
+            "Desenvolvimento, deploy e suporte",
+            "Liderança técnica"
           ]
         }
       ]
@@ -284,32 +470,32 @@ export const COPY = {
     "experience": {
       "label": "Trajetória",
       "heading": "Experiência",
-      "lead": "Trabalho e formação.",
+      "lead": "Trabalho e formação, em ordem.",
       "metrics": [
         {
-          "value": "2021",
+          "value": "2022",
           "label": "programando desde"
         },
         {
-          "value": "8º",
-          "label": "semestre de Ciência da Computação"
+          "value": "Graduado",
+          "label": "em Ciência da Computação"
         },
         {
-          "value": "CT-e · NF-e",
-          "label": "documentos fiscais em produção"
+          "value": "400+",
+          "label": "usuários atendidos"
         }
       ],
       "items": [
         {
-          "period": "MAI 2026 — PRESENTE",
+          "period": "MAI 2026 A HOJE",
           "badge": "Atual",
           "role": "Desenvolvedor Full Stack Jr",
           "org": "MH Gestão Empresarial | Braslog Transportes",
           "summary": "Arquitetura e manutenção de ecossistemas web e sistemas críticos.",
-          "details": "ERP, TMS e WMS. React, TypeScript, Vue.js, Node.js, NestJS, Fastify, PostgreSQL e Prisma; DevOps com Docker, Redis, Grafana e Prometheus; liderança técnica, mobile, Python e IA."
+          "details": "ERP, sistemas logísticos, financeiros e de RH. React, TypeScript, Vue.js, Node.js, NestJS, Fastify, PostgreSQL e Prisma; DevOps com Docker, Redis, Grafana e Prometheus; liderança técnica, mobile, Python e IA."
         },
         {
-          "period": "MAI 2026 — PRESENTE",
+          "period": "MAI 2026 A HOJE",
           "badge": "Atual",
           "role": "Desenvolvedor & CEO",
           "org": "Nur Racing",
@@ -317,23 +503,23 @@ export const COPY = {
           "details": "Lua, Luau, Python, Shell, Vue.js, MariaDB."
         },
         {
-          "period": "SET 2025 — MAI 2026",
+          "period": "SET 2025 A MAI 2026",
           "badge": "Estágio",
           "role": "Estágio Full Stack",
           "org": "MH Gestão Empresarial",
           "summary": "Sistemas logísticos e dashboards interativos.",
-          "details": "TMS, WMS e ERP, emissão de documentos fiscais e autenticação RBAC."
+          "details": "Sistemas logísticos e ERP, emissão de documentos fiscais e autenticação RBAC."
         },
         {
-          "period": "2023 — PRESENTE",
-          "badge": "Formação",
+          "period": "2023 A 2026",
+          "badge": "Graduado",
           "role": "Ciência da Computação",
           "org": "CEUB",
           "summary": "Algoritmos e arquitetura de sistemas.",
-          "details": "Algoritmos, arquitetura de sistemas e metodologias ágeis (8º semestre)."
+          "details": "Algoritmos, arquitetura de sistemas e metodologias ágeis."
         },
         {
-          "period": "2021 — 2023",
+          "period": "2022 A 2023",
           "badge": "Freelance",
           "role": "Freelancer & Editor",
           "org": "Independente",
@@ -350,18 +536,19 @@ export const COPY = {
       "capMouse": "Passe o mouse para mexer na tinta",
       "capTouchInk": "Toque na imagem",
       "capTouchDark": "Toque na imagem",
-      "lead": "Estudante de Ciência da Computação e desenvolvedor Full Stack especializado em ecossistemas de alta performance.",
-      "side1": "Trabalho com sistemas logísticos críticos, documentos fiscais (CT-e, NF-e, NFS-e), APIs REST e dashboards analíticos.",
+      "lead": "Desenvolvedor Full Stack especializado em ecossistemas de alta performance.",
+      "side1": "Trabalho com boas práticas de desenvolvimento, estudo o UI/UX ideal para cada situação e entrego soluções que escalam.",
       "side2": "Foco atual: engenharia de software + IA, com agentes e automação inteligente.",
       "ctaStudio": "HRZ Studio",
       "ctaGithub": "GitHub",
       "ctaLinkedin": "LinkedIn",
       "ctaWhatsapp": "WhatsApp"
     },
+    "formErrors": { "required": "Preencha este campo.", "email": "Digite um e-mail válido, como nome@empresa.com." },
     "wall": {
       "label": "Ao vivo",
       "heading": "Deixe uma marca",
-      "lead": "Um recado público para quem passar por aqui.",
+      "lead": "Passou por aqui? Deixe um recado. Ele aparece na hora para quem estiver no site.",
       "onlineSingular": "pessoa online",
       "onlinePlural": "pessoas online",
       "visitsLabel": "visitas",
@@ -375,7 +562,9 @@ export const COPY = {
       "sending": "Enviando",
       "submit": "Publicar",
       "success": "Publicado.",
-      "empty": "Ainda sem recados."
+      "empty": "Ainda sem recados.",
+      "error": "Não consegui salvar o recado.",
+      "welcome": "Que bom ter você aqui! Este mural é seu: deixe um oi, um feedback ou uma ideia de projeto."
     },
     "footer": {
       "backToTop": "Voltar ao topo",
@@ -413,25 +602,40 @@ export const COPY = {
     },
     "nav": {
       "work": "Projetos",
-      "capabilities": "Competências",
+      "capabilities": "Quem sou",
       "experience": "Experiência",
       "about": "Sobre",
       "contact": "Contato",
       "skip": "Pular para o conteúdo",
-      "motion": "Animação",
       "menu": "Menu",
       "close": "Fechar",
-      "animations": "Animações",
       "darkMode": "Modo escuro"
     },
     "theme": {
       "aria": "Alternar tema",
       "toDark": "Modo noite",
       "toLight": "Modo claro"
+    },
+    "more": {
+      "label": "Mais trabalhos",
+      "heading": "Outros projetos",
+      "lead": "Sites e ferramentas que também levam meu código.",
+      "visit": "Visitar",
+      "soon": "Link em breve",
+      "tags": [
+        "Site",
+        "Estúdio",
+        "Site institucional",
+        "BMX",
+        "Pizzaria",
+        "Personal trainer",
+        "Automotivo",
+        "Ferramenta de PDF"
+      ]
     }
   },
   "en": {
-    "metaTitle": "Raul Falluh — Full Stack Developer",
+    "metaTitle": "Raul Falluh | Full Stack Developer",
     "loader": {
       "ink": "Compiling the portfolio",
       "dark": "Starting containers"
@@ -446,6 +650,10 @@ export const COPY = {
         [
           "CODE IN",
           "PRODUCTION."
+        ],
+        [
+          "MOBILE",
+          "APPS."
         ],
         [
           "DEVOPS &",
@@ -465,12 +673,12 @@ export const COPY = {
       "scroll": "Scroll"
     },
     "intro": {
-      "statement": "I build systems that hold up day to day: from database to screen, from deploy to monitoring, with fiscal integrations that cannot fail."
+      "statement": "I build scalable systems with the most current technologies on the market. I work across the whole process, from product discovery to deploy and support."
     },
     "work": {
       "label": "Work",
       "heading": "Selected work",
-      "lead": "What I build and maintain.",
+      "lead": "From the first requirement to deploy.",
       "hint": "Hover the image",
       "ctaDefault": "View project",
       "filters": [
@@ -494,59 +702,74 @@ export const COPY = {
       "items": [
         {
           "id": "logistica",
-          "name": "Logistics Systems",
-          "role": "Full Stack",
+          "name": "Wolfex",
+          "role": "Full Stack Engineer and Tech Lead",
           "status": "In production",
-          "line": "Critical ERP, TMS and WMS with fiscal documents and dashboards.",
+          "line": "A complete logistics system where I worked on every front: from requirements analysis and the first line of code to deploy.",
           "cta": "View details",
-          "image": "./images/work-wolfex.jpg",
-          "year": "2025 — now",
+          "image": "./images/projetos/wolfex.jpg",
+          "year": "2025 to now",
           "context": "MH Gestão Empresarial | Braslog",
           "highlights": [
-            "CT-e, NF-e and NFS-e issuing and processing",
-            "REST APIs documented with Swagger",
+            "Routines that took 15 minutes now take 8 seconds",
+            "Alert automations",
+            "Integration with banks, tax APIs, fleet monitoring and computer vision",
+            "Complex integrations with a wide range of services",
+            "More than 150 users served",
             "Role-based access control (RBAC)"
           ],
           "stack": [
             "React",
-            "TypeScript",
             "NestJS",
-            "Fastify",
+            "Prisma",
             "PostgreSQL",
-            "Prisma"
+            "Redis",
+            "BullMQ",
+            "MinIO",
+            "Docker"
           ],
           "roles": [
             "fullstack",
             "integrations"
           ],
-          "href": null
+          "href": "https://mh.wolfex.com.br"
         },
         {
           "id": "infra",
-          "name": "DevOps & Infra",
-          "role": "DevOps",
-          "status": "In production",
-          "line": "Containers, observability and deploys.",
+          "name": "Maxfrio",
+          "role": "Full Stack Developer",
+          "status": "",
+          "line": "Modernizing a pioneer air conditioning company in Brasília: website, brand and an AI work order system.",
           "cta": "View details",
-          "image": "./images/work-infra.jpg",
+          "image": "./images/projetos/maxfrio.jpg",
           "year": "2026",
-          "context": "MH Gestão Empresarial",
+          "context": "MaxFrio Ar-Condicionado",
           "highlights": [
-            "Docker environments with Redis",
-            "Monitoring with Grafana and Prometheus",
-            "Deploys on Vercel, Render and Neon"
+            "Landing page and brand manual",
+            "In-house work order system with AI",
+            "Technicians chat on WhatsApp with an AI that manages their schedule",
+            "The office tracks the progress of every visit",
+            "Tax invoices, bank slip generation and financial dashboard",
+            "All through WhatsApp or the website"
           ],
           "stack": [
+            "React",
+            "TypeScript",
+            "Tailwind",
+            "GSAP",
+            "NestJS",
+            "TypeORM",
+            "PostgreSQL",
             "Docker",
-            "Redis",
-            "Grafana",
-            "Prometheus",
-            "Linux"
+            "WhatsApp API",
+            "Gemini"
           ],
           "roles": [
-            "infra"
+            "fullstack",
+            "infra",
+            "integrations"
           ],
-          "href": null
+          "href": "https://maxfriodf.com.br"
         },
         {
           "id": "nur",
@@ -555,11 +778,13 @@ export const COPY = {
           "status": "Live",
           "line": "FiveM racing server, from code to management.",
           "cta": "View details",
-          "image": "./images/work-nur.jpg",
-          "year": "2026 — now",
+          "image": "./images/projetos/nur.jpg",
+          "year": "2026 to now",
           "context": "Nur Racing",
           "highlights": [
-            "Server development and administration"
+            "Server development and administration",
+            "3D modeling in Blender",
+            "Ticket system and Discord bots"
           ],
           "stack": [
             "Lua",
@@ -567,7 +792,9 @@ export const COPY = {
             "Python",
             "Shell",
             "Vue.js",
-            "MariaDB"
+            "MariaDB",
+            "Blender",
+            "discord.py"
           ],
           "roles": [
             "fullstack",
@@ -577,26 +804,37 @@ export const COPY = {
         },
         {
           "id": "hrz",
-          "name": "HRZ Studio",
-          "role": "Founder",
-          "status": "Active",
-          "line": "Own studio for development and interactive experiences.",
+          "name": "Coisas de Garagem",
+          "role": "Full Stack Developer",
+          "status": "",
+          "line": "A garage sale platform with QR codes, Pix payments and a mobile app.",
           "cta": "View details",
-          "image": "./images/work-hrz.jpg",
+          "image": "./images/projetos/coisas-de-garagem.jpg",
           "year": "2026",
-          "context": "HRZ Studio",
+          "context": "Coisas de Garagem",
           "highlights": [
-            "Web projects and interactive experiences"
+            "Sellers list products with QR codes and track their sales",
+            "Pix payments through AbacatePay",
+            "Android app in Expo with QR code scanning by camera",
+            "NestJS API with Swagger, rate limiting and Prometheus metrics",
+            "Automated tests and continuous integration"
           ],
           "stack": [
             "React",
-            "Three.js",
-            "GSAP"
+            "TypeScript",
+            "Tailwind",
+            "NestJS",
+            "Prisma",
+            "PostgreSQL",
+            "React Native",
+            "Expo",
+            "MinIO"
           ],
           "roles": [
-            "fullstack"
+            "fullstack",
+            "integrations"
           ],
-          "href": "https://1harz.com"
+          "href": "https://coisasdegaragem.com.br"
         }
       ],
       "drawer": {
@@ -611,88 +849,227 @@ export const COPY = {
     },
     "band": [
       "React",
+      "Vue.js",
       "TypeScript",
-      "Node.js",
       "NestJS",
+      "Python",
+      "React Native",
       "PostgreSQL",
       "Docker",
-      "Redis",
-      "Swagger",
+      "Design System",
       "AI & Automation"
     ],
     "capabilities": {
-      "label": "Capabilities",
-      "heading": "What I do",
-      "lead": "From front to server.",
+      "label": "About me",
+      "heading": "Who I am and what I build",
+      "bio": [
+        "My name is Raul Falluh. I hold a degree in Computer Science and have 3 years of experience in full stack development. Two things guide my life: God and Dedication.",
+        "Outside technology, I am a car mechanics enthusiast and spend part of my time restoring classic cars and motorcycles. The hobby taught me persistence, attention to detail and the value of work done well. I am also passionate about Formula 1, karting and motocross."
+      ],
       "groups": [
         {
           "index": "01",
           "title": "Frontend",
           "tag": "UI",
-          "summary": "Fast interfaces and dashboards.",
+          "summary": "Interfaces, dashboards and design systems.",
           "items": [
             "React",
-            "TypeScript",
             "Vue.js",
+            "TypeScript",
+            "JavaScript",
             "Vite",
             "Tailwind",
+            "Material UI",
             "Zustand",
+            "React Hook Form",
+            "Zod",
+            "React Router",
+            "Chart.js",
+            "Recharts",
+            "Leaflet",
+            "GSAP",
             "Three.js",
-            "GSAP"
+            "React Three Fiber",
+            "Framer Motion",
+            "Figma"
+          ],
+          "practices": [
+            "I build and roll out design systems",
+            "I prototype in Figma before coding",
+            "I study the right UI/UX for each situation"
           ]
         },
         {
           "index": "02",
           "title": "Backend",
           "tag": "API",
-          "summary": "APIs, data and security.",
+          "summary": "Node.js at the core, NestJS first.",
           "items": [
             "Node.js",
             "NestJS",
             "Fastify",
-            "PostgreSQL",
             "Prisma",
+            "TypeORM",
+            "BullMQ",
             "JWT",
             "Passport",
-            "Swagger/OpenAPI"
+            "Python",
+            "FastAPI",
+            "Django",
+            "Flask",
+            "SQLAlchemy",
+            "Alembic",
+            "Pydantic",
+            "Lua",
+            "Luau",
+            "Rust (learning)"
+          ],
+          "practices": [
+            "Clean architecture and SOLID",
+            "Authentication and role-based access control (RBAC)",
+            "Queues for slow work, APIs documented with OpenAPI"
           ]
         },
         {
           "index": "03",
-          "title": "DevOps",
-          "tag": "Infra",
-          "summary": "Containers, cache and monitoring.",
+          "title": "Databases",
+          "tag": "Data",
+          "summary": "Modeling, caching, files and backups.",
           "items": [
-            "Docker",
+            "PostgreSQL",
+            "MariaDB",
+            "SQLite",
             "Redis",
-            "Grafana",
-            "Prometheus",
-            "Linux",
-            "Git"
+            "MinIO",
+            "SeaweedFS",
+            "Neon",
+            "Supabase",
+            "Databasus"
+          ],
+          "practices": [
+            "Data modeling and versioned migrations",
+            "Database backup routines"
           ]
         },
         {
           "index": "04",
-          "title": "Mobile",
-          "tag": "App",
-          "summary": "Hybrid apps.",
+          "title": "DevOps",
+          "tag": "Infra",
+          "summary": "Deploy, security and monitoring.",
           "items": [
-            "React Native",
-            "Expo",
-            "Capacitor",
-            "Android Studio"
+            "Docker",
+            "Docker Compose",
+            "EasyPanel",
+            "Linux",
+            "Nginx",
+            "GitHub Actions",
+            "Gitleaks",
+            "Semgrep",
+            "Grype",
+            "Grafana",
+            "Prometheus",
+            "Loki",
+            "Git",
+            "Vercel",
+            "Render"
+          ],
+          "practices": [
+            "CI/CD pipelines with lint, build and security audits",
+            "Monitoring with metrics and logs"
           ]
         },
         {
           "index": "05",
+          "title": "Mobile",
+          "tag": "App",
+          "summary": "Apps with Expo and React Native.",
+          "items": [
+            "React Native",
+            "Expo",
+            "EAS Build",
+            "Capacitor",
+            "Android Studio",
+            "WebView",
+            "Push notifications",
+            "QR Code"
+          ],
+          "practices": [
+            "From prototype to APK",
+            "Native features such as camera and notifications"
+          ]
+        },
+        {
+          "index": "06",
+          "title": "Integrations",
+          "tag": "API",
+          "summary": "Tax, banking, HR and messaging.",
+          "items": [
+            "CT-e",
+            "MDF-e",
+            "NF-e",
+            "NFS-e",
+            "SEFAZ",
+            "Focus NFe",
+            "CIOT",
+            "Banco do Brasil",
+            "Sicoob",
+            "Pix",
+            "Bank slips",
+            "AbacatePay",
+            "ERPs",
+            "HR systems",
+            "Sascar",
+            "WhatsApp Cloud API (Meta)",
+            "Evolution API"
+          ],
+          "practices": [
+            "REST documented with Swagger and OpenAPI",
+            "Secured with JWT and RBAC"
+          ]
+        },
+        {
+          "index": "07",
+          "title": "AI and automation",
+          "tag": "AI",
+          "summary": "Agents that answer questions and act inside systems.",
+          "items": [
+            "AI agents",
+            "LLMs",
+            "Gemini",
+            "Z.ai",
+            "Groq",
+            "Claude Code",
+            "Codex",
+            "Skills",
+            "Spec Driven Development",
+            "Orca (orca.dev)"
+          ],
+          "practices": [
+            "I create and use skills",
+            "I work with multi-agent IDEs and spec driven development"
+          ]
+        },
+        {
+          "index": "08",
           "title": "Practices",
           "tag": "Craft",
-          "summary": "Testable, maintainable code.",
+          "summary": "From product discovery to support.",
           "items": [
+            "Scrum",
+            "Kanban",
+            "Hybrid methods",
             "Clean Architecture",
             "SOLID",
-            "Scrum/Agile",
-            "UI/UX"
+            "Jest",
+            "Vitest",
+            "Playwright",
+            "DevSecOps",
+            "OpenAPI"
+          ],
+          "practices": [
+            "Product discovery and requirements gathering",
+            "Development, deploy and support",
+            "Technical leadership"
           ]
         }
       ]
@@ -700,32 +1077,32 @@ export const COPY = {
     "experience": {
       "label": "Trajectory",
       "heading": "Experience",
-      "lead": "Work and education.",
+      "lead": "Work and education, in order.",
       "metrics": [
         {
-          "value": "2021",
+          "value": "2022",
           "label": "coding since"
         },
         {
-          "value": "8th",
-          "label": "semester of Computer Science"
+          "value": "Graduate",
+          "label": "in Computer Science"
         },
         {
-          "value": "CT-e · NF-e",
-          "label": "fiscal documents in production"
+          "value": "400+",
+          "label": "users served"
         }
       ],
       "items": [
         {
-          "period": "MAY 2026 — PRESENT",
+          "period": "MAY 2026 TO NOW",
           "badge": "Current",
           "role": "Junior Full Stack Developer",
           "org": "MH Gestão Empresarial | Braslog Transportes",
           "summary": "Architecting and maintaining web ecosystems and critical systems.",
-          "details": "ERP, TMS and WMS. React, TypeScript, Vue.js, Node.js, NestJS, Fastify, PostgreSQL and Prisma; DevOps with Docker, Redis, Grafana and Prometheus; technical leadership, mobile, Python and AI."
+          "details": "ERP, logistics, finance and HR systems. React, TypeScript, Vue.js, Node.js, NestJS, Fastify, PostgreSQL and Prisma; DevOps with Docker, Redis, Grafana and Prometheus; technical leadership, mobile, Python and AI."
         },
         {
-          "period": "MAY 2026 — PRESENT",
+          "period": "MAY 2026 TO NOW",
           "badge": "Current",
           "role": "Developer & CEO",
           "org": "Nur Racing",
@@ -733,23 +1110,23 @@ export const COPY = {
           "details": "Lua, Luau, Python, Shell, Vue.js, MariaDB."
         },
         {
-          "period": "SEP 2025 — MAY 2026",
+          "period": "SEP 2025 TO MAY 2026",
           "badge": "Internship",
           "role": "Full Stack Intern",
           "org": "MH Gestão Empresarial",
           "summary": "Logistics systems and interactive dashboards.",
-          "details": "TMS, WMS and ERP, fiscal document issuing and RBAC authentication."
+          "details": "Logistics systems and ERP, fiscal document issuing and RBAC authentication."
         },
         {
-          "period": "2023 — PRESENT",
-          "badge": "Education",
+          "period": "2023 TO 2026",
+          "badge": "Degree",
           "role": "Computer Science",
           "org": "CEUB",
           "summary": "Algorithms and systems architecture.",
-          "details": "Algorithms, systems architecture and agile methods (8th semester)."
+          "details": "Algorithms, systems architecture and agile methods."
         },
         {
-          "period": "2021 — 2023",
+          "period": "2022 TO 2023",
           "badge": "Freelance",
           "role": "Freelancer & Editor",
           "org": "Independent",
@@ -766,18 +1143,19 @@ export const COPY = {
       "capMouse": "Hover to stir the ink",
       "capTouchInk": "Touch the image",
       "capTouchDark": "Touch the image",
-      "lead": "Computer Science student and Full Stack developer specializing in high-performance ecosystems.",
-      "side1": "I work on critical logistics systems, fiscal documents (CT-e, NF-e, NFS-e), REST APIs and analytical dashboards.",
+      "lead": "Full Stack developer specializing in high-performance ecosystems.",
+      "side1": "I follow good development practices, study the right UI/UX for each situation and deliver solutions that scale.",
       "side2": "Current focus: software engineering + AI, with agents and intelligent automation.",
       "ctaStudio": "HRZ Studio",
       "ctaGithub": "GitHub",
       "ctaLinkedin": "LinkedIn",
       "ctaWhatsapp": "WhatsApp"
     },
+    "formErrors": { "required": "Please fill in this field.", "email": "Enter a valid email, like name@company.com." },
     "wall": {
       "label": "Live",
       "heading": "Leave a mark",
-      "lead": "A public note for whoever passes by.",
+      "lead": "Stopping by? Leave a note. It shows up right away for anyone on the site.",
       "onlineSingular": "person online",
       "onlinePlural": "people online",
       "visitsLabel": "visits",
@@ -791,7 +1169,9 @@ export const COPY = {
       "sending": "Sending",
       "submit": "Post",
       "success": "Posted.",
-      "empty": "No notes yet."
+      "empty": "No notes yet.",
+      "error": "Could not save your note.",
+      "welcome": "Great to have you here! This wall is yours: leave a hello, some feedback or a project idea."
     },
     "footer": {
       "backToTop": "Back to top",
@@ -829,21 +1209,36 @@ export const COPY = {
     },
     "nav": {
       "work": "Work",
-      "capabilities": "Skills",
+      "capabilities": "Who I am",
       "experience": "Experience",
       "about": "About",
       "contact": "Contact",
       "skip": "Skip to content",
-      "motion": "Motion",
       "menu": "Menu",
       "close": "Close",
-      "animations": "Animations",
       "darkMode": "Dark mode"
     },
     "theme": {
       "aria": "Toggle theme",
       "toDark": "Night mode",
       "toLight": "Light mode"
+    },
+    "more": {
+      "label": "More work",
+      "heading": "Other projects",
+      "lead": "Sites and tools that also carry my code.",
+      "visit": "Visit",
+      "soon": "Link coming soon",
+      "tags": [
+        "Website",
+        "Studio",
+        "Company website",
+        "BMX",
+        "Pizza place",
+        "Personal trainer",
+        "Automotive",
+        "PDF tool"
+      ]
     }
   }
 };

@@ -27,7 +27,7 @@ export function ProjectDrawer({ project, copy, motion, onClose, onOpenContact })
     >
       <div className="drawer-panel" data-lenis-prevent>
         <div className="drawer-top">
-          <span className="meta">{project.year} · {project.status}</span>
+          <span className="meta">{project.year}{project.status && ` · ${project.status}`}</span>
           <button type="button" className="drawer-close" onClick={onClose}>
             {labels.close} ×
           </button>

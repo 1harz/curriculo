@@ -13,10 +13,10 @@ const CARDS = [
   ['server.ts', ["import { NestFactory } from '@nestjs/core'", '', 'async function bootstrap() {', '  const app = await NestFactory.create(App)', '  app.enableCors()', '  await app.listen(3000)', '}', 'bootstrap()']],
   ['docker-compose.yml', ['services:', '  api:', '    build: .', '    restart: always', '    depends_on: [db, redis]', '  db:', '    image: postgres:17', '  redis:', '    image: redis:8-alpine']],
   ['schema.prisma', ['model Shipment {', '  id        String   @id', '  cte       String   @unique', '  status    Status', '  driver    Driver?', '  createdAt DateTime', '}']],
-  ['Dashboard.tsx', ['export function Dashboard() {', '  const { data } = useShipments()', '  return (', '    <Grid cols={3}>', '      <Metric label="Em rota" />', '      <Chart data={data} />', '    </Grid>', '  )', '}']],
+  ['Dashboard.tsx', ['export function Dashboard() {', '  const { data } = useShipments()', '  return (', '    <Grid cols={3}>', '      <Metric label="Tracking" />', '      <Chart data={data} />', '    </Grid>', '  )', '}']],
   ['nfe.xml', ['<NFe xmlns="portalfiscal">', ' <infNFe versao="4.00">', '  <ide>', '   <mod>55</mod>', '   <natOp>VENDA</natOp>', '  </ide>', ' </infNFe>', '</NFe>']],
   ['report.py', ['def daily_report(rows):', '    total = sum(r.value for r in rows)', '    late = [r for r in rows if r.late]', '    return {', '        "total": total,', '        "late": len(late),', '    }']],
-  ['zsh — deploy', ['$ git push origin main', '✓ build     38s', '✓ tests     passed', '✓ image     pushed', '✓ deploy    healthy', '$ docker ps', 'api     Up 2 minutes', 'redis   Up 14 days']],
+  ['zsh: deploy', ['$ git push origin main', '✓ build     38s', '✓ tests     passed', '✓ image     pushed', '✓ deploy    healthy', '$ docker ps', 'api     Up 2 minutes', 'redis   Up 14 days']],
   ['query.sql', ['SELECT c.name,', '       COUNT(s.id) AS total,', '       SUM(s.freight) AS value', 'FROM shipments s', 'JOIN clients c ON c.id = s.client', "WHERE s.status = 'DELIVERED'", 'GROUP BY c.name', 'ORDER BY value DESC;']],
   ['openapi.yaml', ['openapi: 3.1.0', 'paths:', '  /cte:', '    post:', '      summary: Emitir CT-e', '      responses:', "        '201':", '          description: Autorizado']],
   ['agent.py', ['while not task.done:', '    step = model.plan(task)', '    result = tools[step.tool](', '        **step.args', '    )', '    task.observe(result)']],
@@ -94,7 +94,7 @@ export const SCREEN_W = 1024;
 export const SCREEN_H = 640;
 
 const SCREENS = [
-  { file: 'raul.ts', lines: ['const raul: Engineer = {', "  role: 'Full Stack Developer',", "  company: 'MH Gestão · Braslog',", "  studying: 'Ciência da Computação',", "  stack: ['React', 'NestJS', 'PostgreSQL'],", "  focus: 'software + IA',", '};', '', 'export default raul;'] },
+  { file: 'raul.ts', lines: ['const raul: Engineer = {', "  role: 'Full Stack Developer',", "  company: 'MH Gestão · Braslog',", "  degree: 'Computer Science',", "  stack: ['React', 'NestJS', 'Expo'],", "  focus: 'software + IA',", '};', '', 'export default raul;'] },
   { file: 'shipments.controller.ts', lines: ["@Controller('shipments')", 'export class ShipmentsController {', '  constructor(private readonly db: Prisma) {}', '', '  @Get()', '  async list(@Query() filter: Filter) {', '    return this.db.shipment.findMany({', '      where: filter,', '      include: { driver: true },', '    });', '  }', '}'] },
   { file: 'terminal', lines: ['$ docker compose up -d', '✓ Container redis        Started', '✓ Container postgres     Healthy', '✓ Container api          Started', '✓ Container prometheus   Started', '✓ Container grafana      Started', '', '$ curl -s localhost:3000/health', '{ "status": "ok" }'] },
   { file: 'POST /cte', lines: ['{', '  "documento": "CT-e",', '  "ambiente": "homologacao",', '  "status": 100,', '  "motivo": "Autorizado o uso",', '  "etapas": [', '    "xml gerado", "assinado",', '    "transmitido", "DACTE pronto"', '  ]', '}'] },
@@ -178,7 +178,7 @@ function windowBase(title, accent) {
 export function uiLayer(accent) {
   const [c, g] = windowBase('ui / Dashboard.tsx', accent);
   const rand = seeded(7);
-  [['Em rota', '128'], ['Entregues', '2.417'], ['CT-e emitidos', '986']].forEach(([label, value], i) => {
+  [['Tracking', '128'], ['Delivered', '2.417'], ['CT-e', '986']].forEach(([label, value], i) => {
     const x = 44 + i * 318;
     g.fillStyle = 'rgba(255,255,255,0.07)';
     g.beginPath();

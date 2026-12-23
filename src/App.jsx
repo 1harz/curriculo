@@ -29,7 +29,8 @@ export default function App() {
   });
 
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
-  const [motion, setMotion] = useState(() => !document.documentElement.classList.contains('still'));
+  // Segue a preferência do sistema (reduzir movimento)
+  const [motion] = useState(() => !document.documentElement.classList.contains('still'));
   const [loaderDone, setLoaderDone] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
@@ -52,14 +53,6 @@ export default function App() {
       localStorage.setItem('rf-lang', lang);
     } catch {}
   }, [lang, copy.metaTitle]);
-
-  // Keep motion class synced
-  useEffect(() => {
-    document.documentElement.classList.toggle('still', !motion);
-    try {
-      localStorage.setItem('rf-motion', motion ? '1' : '0');
-    } catch {}
-  }, [motion]);
 
   // Lenis smooth scroll
   useEffect(() => {
@@ -95,7 +88,8 @@ export default function App() {
   // Lock body scroll when menu or drawers open
   const anyOverlayOpen = menuOpen || Boolean(selectedProject) || contactOpen;
   useEffect(() => {
-    document.body.style.overflow = anyOverlayOpen ? 'hidden' : '';
+    // No <html>: travar o <body> faria as seções fixas (sticky) sumirem atrás do painel
+    document.documentElement.style.overflow = anyOverlayOpen ? 'hidden' : '';
     if (lenisRef.current) {
       if (anyOverlayOpen) lenisRef.current.stop();
       else lenisRef.current.start();
@@ -262,7 +256,6 @@ export default function App() {
         lang={lang}
         onToggleLang={() => setLang((l) => (l === 'pt' ? 'en' : 'pt'))}
         motion={motion}
-        onToggleMotion={() => setMotion((m) => !m)}
         dark={dark}
         onToggleTheme={handleToggleTheme}
         onNavigate={handleNavigate}

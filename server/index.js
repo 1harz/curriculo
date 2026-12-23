@@ -45,6 +45,10 @@ db.exec(`
 `);
 
 // Seed two authentic starter ink notes only if the wall is empty
+const WELCOME_NOTE = 'Que bom ter você aqui! Este mural é seu: deixe um oi, um feedback ou uma ideia de projeto.';
+// Atualiza o recado antigo em bancos que já existem
+db.prepare("UPDATE ink_notes SET message = ? WHERE author = 'Raul Falluh' AND message LIKE 'Bem-vindo ao meu portf%'").run(WELCOME_NOTE);
+
 const noteCountRow = db.prepare('SELECT COUNT(*) AS cnt FROM ink_notes').get();
 if (noteCountRow && noteCountRow.cnt === 0) {
   const seed = db.prepare(
@@ -53,7 +57,7 @@ if (noteCountRow && noteCountRow.cnt === 0) {
   seed.run(
     'Raul Falluh',
     'HRZ Studio · Brasília',
-    'Bem-vindo ao meu portfólio interativo. Mexa a tinta, clique para pingar novas gotas ou deixe sua marca aqui no mural em tempo real.',
+    WELCOME_NOTE,
     new Date().toISOString()
   );
 }
@@ -281,7 +285,7 @@ app.post('/api/contact', async (req, res) => {
         from: process.env.SMTP_FROM || process.env.SMTP_USER,
         to: process.env.CONTACT_TO || 'raulfalluh@gmail.com',
         replyTo: email,
-        subject: `[Currículo] ${subject || 'Novo contato'} — ${name}`,
+        subject: `[Currículo] ${subject || 'Novo contato'} | ${name}`,
         text: `Nome: ${name}\nEmail: ${email}\nAssunto: ${subject || '-'}\n\n${message}`,
       });
       deliveredSmtp = 1;

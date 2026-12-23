@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { MagneticPill } from './MagneticPill';
+import { useFieldErrors } from './useFieldErrors';
 import { CONTACT } from '../data/content';
 
 export function ContactDrawer({ open, initialSubject, copy, motion, onClose, onSubmitContact }) {
@@ -9,11 +10,13 @@ export function ContactDrawer({ open, initialSubject, copy, motion, onClose, onS
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState({ type: '', text: '' });
+  const form = useFieldErrors(copy.formErrors);
 
   useEffect(() => {
     if (open) {
       setSubject(initialSubject || '');
       setStatus({ type: '', text: '' });
+      form.reset();
     }
   }, [open, initialSubject]);
 
@@ -33,6 +36,7 @@ export function ContactDrawer({ open, initialSubject, copy, motion, onClose, onS
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (sending) return;
+    if (!form.check({ cName: [name], cEmail: [email, 'email'], cMsg: [message] })) return;
     setSending(true);
     setStatus({ type: '', text: '' });
     try {
@@ -70,17 +74,21 @@ export function ContactDrawer({ open, initialSubject, copy, motion, onClose, onS
         <h2 className="drawer-title">{t.heading}</h2>
         <p className="drawer-lead">{t.lead}</p>
 
-        <form className="contact-form" onSubmit={handleSubmit}>
+        <form className="contact-form" onSubmit={handleSubmit} noValidate>
           <div className="field">
             <label htmlFor="cName">{t.name}</label>
             <input
               id="cName"
               type="text"
-              required
+              {...form.field('cName')}
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                form.clear('cName');
+              }}
               placeholder={t.namePh}
             />
+            {form.hint('cName')}
           </div>
 
           <div className="field">
@@ -88,11 +96,15 @@ export function ContactDrawer({ open, initialSubject, copy, motion, onClose, onS
             <input
               id="cEmail"
               type="email"
-              required
+              {...form.field('cEmail')}
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                form.clear('cEmail');
+              }}
               placeholder={t.emailPh}
             />
+            {form.hint('cEmail')}
           </div>
 
           <div className="field">
@@ -110,12 +122,16 @@ export function ContactDrawer({ open, initialSubject, copy, motion, onClose, onS
             <label htmlFor="cMsg">{t.message}</label>
             <textarea
               id="cMsg"
-              required
+              {...form.field('cMsg')}
               rows={5}
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => {
+                setMessage(e.target.value);
+                form.clear('cMsg');
+              }}
               placeholder={t.messagePh}
             />
+            {form.hint('cMsg')}
           </div>
 
           {status.text && (

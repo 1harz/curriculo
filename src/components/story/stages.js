@@ -3,7 +3,7 @@
 // lift: altura de [tampa de baixo, bateria, placa, refrigeração, teclado + tela]
 const HERO = {
   target: [0, 0.62, -0.25], az: -26, el: 13, dist: 9.4, fov: 30,
-  shift: [0.09, 0.17], mShift: [0, 0.1], lift: [0, 0, 0, 0, 0], lid: 104, layers: 0,
+  shift: [0.2, 0.15], mShift: [0, 0.1], lift: [0, 0, 0, 0, 0], lid: 104, layers: 0,
 };
 
 export const STAGES = [
@@ -12,7 +12,7 @@ export const STAGES = [
     colors: ['#24262e', '#0a0b0e'],
     accent: '#c9d2ff',
     target: [0, 0.62, -0.1], az: 34, el: 19, dist: 12, fov: 30, spin: 1,
-    shift: [0.05, 0.01], mShift: [0, 0.12], lift: [-1.5, -0.95, -0.38, 0.28, 0.98], lid: 112, layers: 0,
+    shift: [0, 0.01], mShift: [0, 0.12], lift: [-1.5, -0.95, -0.38, 0.28, 0.98], lid: 112, layers: 0,
   },
   {
     id: 'fullstack',
