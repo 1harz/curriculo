@@ -12,10 +12,13 @@ export function InkLoader({ copy, onDone }) {
   const [phase, setPhase] = useState('');
   const numRef = useRef(null);
   const groupRef = useRef(null);
+  // onDone muda a cada render do App; guardado em ref para não reiniciar o carregamento
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
 
   useEffect(() => {
     if (!visible) {
-      onDone?.();
+      doneRef.current?.();
       return;
     }
     const root = document.documentElement;
@@ -65,7 +68,7 @@ export function InkLoader({ copy, onDone }) {
       liftTimer = setTimeout(() => {
         setPhase('flood lift');
         root.classList.remove('loading');
-        onDone?.();
+        doneRef.current?.();
         removeTimer = setTimeout(() => {
           gone = true;
           setVisible(false);
@@ -109,7 +112,7 @@ export function InkLoader({ copy, onDone }) {
       window.removeEventListener('load', markLoaded);
       root.classList.remove('loading');
     };
-  }, [visible, onDone]);
+  }, [visible]);
 
   if (!visible) return null;
 
