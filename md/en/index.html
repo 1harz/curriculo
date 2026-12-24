@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Resume in Markdown | Raul Falluh</title>
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="text/markdown" href="./resume.md" />
+    <meta name="description" content="Full resume of Raul Falluh, Full Stack developer, in Markdown. Copy and paste it into your AI." />
+    <meta name="theme-color" content="#E9E9E6" />
+    <script>
+      try {
+        if (localStorage.getItem('rf-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.querySelector('meta[name="theme-color"]').content = '#0F0F11';
+        }
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/src/styles/md.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="back" href="../../">Raul Falluh</a>
+        <a class="back" href="../" hreflang="pt-BR" lang="pt-BR">Versão em português</a>
+      </nav>
+      <h1>Resume in Markdown</h1>
+      <p>Full version, ready to paste into ChatGPT, Claude, Gemini or any other AI.</p>
+    </header>
+    <div class="bar">
+      <button type="button" id="copy" data-copied="Copied" data-ok="Now just paste it into your AI." data-fail="Could not copy. The text is selected: use Copy on your device.">Copy resume</button>
+      <a href="./resume.md" download="resume-raul-falluh.md">Download .md file</a>
+      <span id="status" role="status"></span>
+    </div>
+    <main>
+      <pre id="md" tabindex="0" aria-label="Resume in Markdown"><!--CURRICULO_MD--></pre>
+    </main>
+    <script type="module" src="/src/md.js"></script>
+  </body>
+</html>

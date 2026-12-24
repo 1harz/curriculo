@@ -4,6 +4,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY index.html vite.config.js ./
 COPY src ./src
+COPY md ./md
 COPY public ./public
 ARG VITE_API_URL=
 ENV VITE_API_URL=$VITE_API_URL

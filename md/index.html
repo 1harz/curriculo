@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Currículo em Markdown | Raul Falluh</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="text/markdown" href="./curriculo.md" />
+    <meta name="description" content="Currículo completo de Raul Falluh, desenvolvedor Full Stack, em Markdown. Copie e cole na sua IA." />
+    <meta name="theme-color" content="#E9E9E6" />
+    <script>
+      try {
+        if (localStorage.getItem('rf-theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.querySelector('meta[name="theme-color"]').content = '#0F0F11';
+        }
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/src/styles/md.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="back" href="../">Raul Falluh</a>
+        <a class="back" href="./en/" hreflang="en" lang="en">English version</a>
+      </nav>
+      <h1>Currículo em Markdown</h1>
+      <p>Versão completa, pronta para colar no ChatGPT, Claude, Gemini ou em qualquer outra IA.</p>
+    </header>
+    <div class="bar">
+      <button type="button" id="copy" data-copied="Copiado" data-ok="Agora é só colar na sua IA." data-fail="Não consegui copiar. O texto está selecionado: use Copiar no seu aparelho.">Copiar currículo</button>
+      <a href="./curriculo.md" download="curriculo-raul-falluh.md">Baixar arquivo .md</a>
+      <span id="status" role="status"></span>
+    </div>
+    <main>
+      <pre id="md" tabindex="0" aria-label="Currículo em Markdown"><!--CURRICULO_MD--></pre>
+    </main>
+    <script type="module" src="/src/md.js"></script>
+  </body>
+</html>

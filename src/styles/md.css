@@ -1,0 +1,67 @@
+/* Página /md: currículo em Markdown para copiar. Mesmas cores e letras do site. */
+@import '@fontsource/uncut-sans/400.css';
+@import '@fontsource/uncut-sans/500.css';
+@import '@fontsource/jetbrains-mono/400.css';
+
+:root {
+  --bg: #E9E9E6;
+  --ink: #111111;
+  --text: #2A2A27;
+  --muted: #5C5C56;
+  --line: rgba(17, 17, 17, 0.2);
+  --gut: clamp(20px, 4vw, 56px);
+}
+html.dark {
+  color-scheme: dark;
+  --bg: #0F0F11;
+  --ink: #E9E9E6;
+  --text: #C6C6C1;
+  --muted: #8C8C86;
+  --line: rgba(233, 233, 230, 0.18);
+}
+
+* { box-sizing: border-box; }
+body {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 var(--gut) 96px;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px/1.55 'Uncut Sans', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--ink); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+a { color: inherit; text-underline-offset: 4px; }
+
+header { padding: 32px 0 24px; }
+nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; }
+.back { display: inline-block; padding: 8px 0; color: var(--ink); font-weight: 500; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+h1 { margin: 40px 0 12px; color: var(--ink); font-size: clamp(34px, 6vw, 64px); font-weight: 500; line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; }
+header p { max-width: 46ch; margin: 0; }
+
+.bar {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 14px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.bar button {
+  min-width: 184px; min-height: 48px; padding: 0 26px;
+  border: 0; border-radius: 100px;
+  background: var(--ink); color: var(--bg);
+  font: inherit; font-weight: 500; cursor: pointer;
+}
+.bar button:hover { opacity: .86; }
+.bar a { padding: 10px 0; }
+#status { color: var(--muted); }
+#status:empty { display: none; }
+
+pre {
+  margin: 28px 0 0;
+  font: 400 14px/1.7 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
