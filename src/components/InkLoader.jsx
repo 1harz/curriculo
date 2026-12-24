@@ -1,14 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { isReady, progress } from '../lib/warmup';
 
+// Se algo travar de vez, a página abre assim mesmo
+const LIMIT = 25;
+
+/** Tela de carregamento: o número acompanha o trabalho real (cena 3D, fotos e efeitos) */
 export function InkLoader({ copy, onDone }) {
-  const [visible, setVisible] = useState(() => {
-    if (document.documentElement.classList.contains('still')) return false;
-    try {
-      return sessionStorage.getItem('rf-loaded') !== '1';
-    } catch {
-      return true;
-    }
-  });
+  const [visible, setVisible] = useState(() => !document.documentElement.classList.contains('still'));
   const [phase, setPhase] = useState('');
   const numRef = useRef(null);
   const groupRef = useRef(null);
@@ -43,27 +41,19 @@ export function InkLoader({ copy, onDone }) {
     }
 
     const start = performance.now();
-    let loaded = document.readyState === 'complete';
+    let loaded = false;
     let shown = 0;
     let done = false;
     let flood = 0;
     let gone = false;
     let raf = 0;
 
-    const markLoaded = () => {
-      loaded = true;
-    };
-    window.addEventListener('load', markLoaded);
-    const fallbackTimer = setTimeout(markLoaded, 1600);
     let liftTimer = 0;
     let removeTimer = 0;
 
     let lastF = performance.now();
 
     function finish() {
-      try {
-        sessionStorage.setItem('rf-loaded', '1');
-      } catch {}
       setPhase('flood');
       liftTimer = setTimeout(() => {
         setPhase('flood lift');
@@ -81,8 +71,9 @@ export function InkLoader({ copy, onDone }) {
       const dt = Math.min(0.1, (now - lastF) / 1000) * 60;
       lastF = now;
       const t = (now - start) / 1000;
-      const goal = loaded && t > 0.45 ? 100 : Math.min(88, 100 * (1 - Math.exp(-t * 1.1)));
-      shown += (goal - shown) * (1 - Math.pow(1 - (loaded ? 0.22 : 0.08), dt));
+      loaded = loaded || isReady() || t > LIMIT;
+      const goal = loaded && t > 0.45 ? 100 : progress() * 99;
+      shown += Math.max(0, goal - shown) * (1 - Math.pow(1 - (loaded ? 0.22 : 0.08), dt));
       if (goal === 100 && shown > 98.5) shown = 100;
       if (numRef.current) numRef.current.textContent = String(Math.floor(shown));
       const p = shown / 100;
@@ -106,10 +97,8 @@ export function InkLoader({ copy, onDone }) {
     return () => {
       gone = true;
       cancelAnimationFrame(raf);
-      clearTimeout(fallbackTimer);
       clearTimeout(liftTimer);
       clearTimeout(removeTimer);
-      window.removeEventListener('load', markLoaded);
       root.classList.remove('loading');
     };
   }, [visible]);

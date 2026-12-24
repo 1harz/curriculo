@@ -1,3 +1,5 @@
+import { createGovernor } from './quality';
+
 const NOISE =
   'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
   'float noise(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);' +
@@ -233,6 +235,7 @@ export function createInkSimulation(canvas, host, seeds, options = {}) {
   }
   if (!fmt) return null;
 
+  const SCALES = [1, 0.8, 0.65];
   const SIM = options.sim || 0.55;
   let A = null;
   let B = null;
@@ -241,14 +244,24 @@ export function createInkSimulation(canvas, host, seeds, options = {}) {
   let simW = 0;
   let simH = 0;
   let dpr = 1;
+  let scale = 1;
+
+  function sizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5) * scale;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+  }
+
+  const governor = createGovernor(SCALES.length - 1, (v) => {
+    scale = SCALES[v];
+    sizeCanvas();
+  });
 
   function build() {
     const r = host.getBoundingClientRect();
     W = Math.max(2, Math.round(r.width));
     H = Math.max(2, Math.round(r.height));
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
+    sizeCanvas();
     simW = Math.max(2, Math.floor(W * SIM));
     simH = Math.max(2, Math.floor(H * SIM));
     [A, B].forEach((t) => {
@@ -388,6 +401,7 @@ export function createInkSimulation(canvas, host, seeds, options = {}) {
 
   function frame(now) {
     raf = requestAnimationFrame(frame);
+    governor.sample(now - last);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     acc += dt;
@@ -413,13 +427,28 @@ export function createInkSimulation(canvas, host, seeds, options = {}) {
   }
 
   seeds.forEach((s) => drop(s[0], s[1], s[2], s[3], s[4]));
-  settle(motionOn ? 20 : 150);
+  settle(motionOn ? options.settle || 20 : 150);
 
   const onVis = () => {
     if (document.hidden) stop();
     else start();
   };
   document.addEventListener('visibilitychange', onVis);
+
+  // Sem memória o navegador descarta o desenho e deixaria um quadro branco: a página é avisada
+  const onLost = (e) => {
+    e.preventDefault();
+    stop();
+    motionOn = false;
+    canvas.style.visibility = 'hidden';
+    options.onLost?.();
+  };
+  const onRestored = () => {
+    canvas.style.visibility = '';
+    options.onRestored?.();
+  };
+  canvas.addEventListener('webglcontextlost', onLost);
+  canvas.addEventListener('webglcontextrestored', onRestored);
 
   let io = null;
   if ('IntersectionObserver' in window) {
@@ -525,6 +554,8 @@ export function createInkSimulation(canvas, host, seeds, options = {}) {
       stop();
       clearTimeout(resizeTimer);
       if (io) io.disconnect();
+      canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', onRestored);
       document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', onPointerMove);

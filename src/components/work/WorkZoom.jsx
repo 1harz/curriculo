@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { createZoomStage } from './zoomStage';
+import { enqueue } from '../../lib/warmup';
 import { WorkList } from './WorkList';
 import './work.css';
 
@@ -44,14 +45,29 @@ export function WorkZoom({ copy, lang, motion, dark, onSelectProject, lenisRef }
   useEffect(() => {
     if (!on) return;
     const root = rootRef.current;
-    let stage;
-    try {
-      stage = createZoomStage(canvasRef.current, items);
-    } catch (err) {
-      console.warn('WebGL indisponível:', err);
-      setFailed(true);
-      return;
-    }
+    let stage = null;
+    const fit = (st, W, H) => {
+      const g = gateRef.current;
+      st.resize(W, H, [g.offsetLeft / W, g.offsetTop / H, g.offsetWidth / W, g.offsetHeight / H]);
+    };
+    const cancel = enqueue(3, async (step) => {
+      let made;
+      try {
+        made = createZoomStage(canvasRef.current, items);
+      } catch (err) {
+        console.warn('WebGL indisponível:', err);
+        setFailed(true);
+        return;
+      }
+      try {
+        fit(made, window.innerWidth, canvasRef.current.clientHeight || window.innerHeight);
+        await made.warm(step, paperRef.current);
+      } catch (err) {
+        made.destroy();
+        throw err;
+      }
+      stage = made;
+    });
     let raf = 0;
     let last = performance.now();
     let s = null;
@@ -76,17 +92,18 @@ export function WorkZoom({ copy, lang, motion, dark, onSelectProject, lenisRef }
 
     const tick = (now) => {
       raf = requestAnimationFrame(tick);
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const ms = now - last;
+      const dt = Math.min(0.05, ms / 1000);
       last = now;
-      if (!near) return;
+      if (!near || !stage) return;
+      stage.measure(ms);
       const W = window.innerWidth;
       const H = canvasRef.current.clientHeight || window.innerHeight;
       if (`${W}x${H}` !== size) {
         size = `${W}x${H}`;
-        const g = gateRef.current;
-        stage.resize(W, H, [g.offsetLeft / W, g.offsetTop / H, g.offsetWidth / W, g.offsetHeight / H]);
+        fit(stage, W, H);
       }
-      const top = root.getBoundingClientRect().top / H;
+      const top = root.getBoundingClientRect().top / (root.offsetHeight / (total + 1));
       const target = clamp(-top, 0, total);
       s = s === null || Math.abs(target - s) > 1.3 ? target : s + (target - s) * (1 - Math.exp(-dt * 7.5));
       const pos = Math.min(posAt(s), N + 0.9999);
@@ -148,15 +165,16 @@ export function WorkZoom({ copy, lang, motion, dark, onSelectProject, lenisRef }
     root.addEventListener('pointermove', move, { passive: true });
     document.fonts?.ready.then(() => (size = ''));
     return () => {
+      cancel();
       cancelAnimationFrame(raf);
       io.disconnect();
       root.removeEventListener('pointermove', move);
-      stage.destroy();
+      stage?.destroy();
     };
   }, [on, items, N, total]);
 
   const go = (i) => {
-    const y = rootRef.current.getBoundingClientRect().top + window.scrollY + window.innerHeight * (WAIT + ENTER + i * SEG + 0.1);
+    const y = rootRef.current.getBoundingClientRect().top + window.scrollY + (rootRef.current.offsetHeight / (total + 1)) * (WAIT + ENTER + i * SEG + 0.1);
     if (lenisRef?.current) lenisRef.current.scrollTo(y, { duration: 1.4 + Math.abs(i - Math.max(0, active)) * 0.5 });
     else window.scrollTo({ top: y, behavior: 'smooth' });
   };

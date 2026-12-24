@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createInkSimulation } from '../lib/inkEngine';
+import { enqueue, within } from '../lib/warmup';
 import { MagneticPill } from './MagneticPill';
 import { CONTACT } from '../data/content';
 
@@ -17,6 +18,7 @@ export function AboutPortrait({ copy, motion, dark }) {
   const canvasRef = useRef(null);
   const simRef = useRef(null);
   const [glOn, setGlOn] = useState(false);
+  const [round, setRound] = useState(0);
 
   // Darkroom developing ink portrait
   useEffect(() => {
@@ -25,37 +27,46 @@ export function AboutPortrait({ copy, motion, dark }) {
     const img = imgRef.current;
     if (!canvas || !host || !img) return;
 
-    const sim = createInkSimulation(
-      canvas,
-      host,
-      [
-        [0.42, 0.62, 1.2, 0.001, -0.001],
-        [0.6, 0.42, 1.0, -0.001, 0.001],
-        [0.48, 0.3, 0.8, 0, 0.001],
-      ],
-      {
-        targetImg: img,
-        pull: 0.012,
-        flow: 0.45,
-        auto: false,
-        stir: -1.4,
-        decay: 1,
-        radius: 3.2,
-        push: 2.6,
-        sim: 0.6,
+    let sim = null;
+    const cancel = enqueue(1, async (step) => {
+      await within(img.decode(), 6000);
+      await step(0.5);
+      sim = createInkSimulation(
+        canvas,
+        host,
+        [
+          [0.42, 0.62, 1.2, 0.001, -0.001],
+          [0.6, 0.42, 1.0, -0.001, 0.001],
+          [0.48, 0.3, 0.8, 0, 0.001],
+        ],
+        {
+          targetImg: img,
+          pull: 0.012,
+          flow: 0.45,
+          auto: false,
+          stir: -1.4,
+          decay: 1,
+          radius: 3.2,
+          push: 2.6,
+          sim: 0.6,
+          // Já chega meio revelada; o resto se revela na frente de quem está vendo
+          settle: 260,
+          onLost: () => setGlOn(false),
+          onRestored: () => setRound((n) => n + 1),
+        }
+      );
+      if (sim) {
+        simRef.current = sim;
+        setGlOn(true);
       }
-    );
-
-    if (sim) {
-      simRef.current = sim;
-      setGlOn(true);
-    }
+    });
 
     return () => {
+      cancel();
       sim?.destroy();
       simRef.current = null;
     };
-  }, []);
+  }, [round]);
 
   useEffect(() => {
     simRef.current?.setMotion(motion);
@@ -72,8 +83,10 @@ export function AboutPortrait({ copy, motion, dark }) {
     if (!sec || !hello) return;
 
     let raf = 0;
+    let near = false;
     function tick() {
       raf = requestAnimationFrame(tick);
+      if (!near) return;
       if (!motion) {
         hello.style.setProperty('--s', '0');
         return;
@@ -83,7 +96,12 @@ export function AboutPortrait({ copy, motion, dark }) {
       hello.style.setProperty('--s', (1 - sm(0, 0.75, t)).toFixed(4));
     }
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const io = new IntersectionObserver(([e]) => (near = e.isIntersecting), { rootMargin: '10% 0px' });
+    io.observe(sec);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
   }, [motion]);
 
   return (
@@ -109,7 +127,7 @@ export function AboutPortrait({ copy, motion, dark }) {
             <div className={`portrait ${glOn ? 'gl' : ''}`.trim()} ref={portraitRef} data-cursor="small">
               <img
                 ref={imgRef}
-                src="./images/perfil.png"
+                src="./images/perfil.webp"
                 alt={copy.about.portraitAlt}
                 draggable="false"
               />

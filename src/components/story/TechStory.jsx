@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AREAS, OVERVIEW } from './areas';
 import { STAGES } from './stages';
 import { createStoryScene } from './scene';
+import { enqueue } from '../../lib/warmup';
 import './story.css';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -85,17 +86,29 @@ export function TechStory({ copy, lang, motion, dark, loaderDone, onNavigate, on
     const root = rootRef.current;
     const pin = pinRef.current;
     let scene = null;
-    try {
-      scene = createStoryScene({
-        backCanvas: backRef.current,
-        frontCanvas: frontRef.current,
-        dark: document.documentElement.classList.contains('dark'),
-      });
-    } catch (err) {
-      console.warn('WebGL indisponível:', err);
-      setNoGl(true);
-    }
-    sceneRef.current = scene;
+    const intro = document.querySelector('#intro .intro-pin');
+    const cancel = enqueue(6, async (step) => {
+      let made = null;
+      try {
+        made = await createStoryScene({
+          backCanvas: backRef.current,
+          frontCanvas: frontRef.current,
+          dark: document.documentElement.classList.contains('dark'),
+          step,
+        });
+        made.resize(pin.clientWidth, backRef.current.clientHeight || window.innerHeight);
+        await made.warm();
+      } catch (err) {
+        made?.destroy();
+        // Só é falta de WebGL quando dá erro de verdade; cancelamento segue para a fila tratar
+        if (!(err instanceof Error)) throw err;
+        console.warn('WebGL indisponível:', err);
+        setNoGl(true);
+        return;
+      }
+      scene = sceneRef.current = made;
+      made.setDark(document.documentElement.classList.contains('dark'));
+    });
 
     let raf = 0;
     let last = performance.now();
@@ -158,7 +171,8 @@ export function TechStory({ copy, lang, motion, dark, loaderDone, onNavigate, on
       last = now;
       if (!visible) return;
       const still = !motionRef.current;
-      const vh = window.innerHeight;
+      // A altura da seção não muda quando a barra do navegador do celular some; a da janela muda
+      const vh = root.offsetHeight / (TOTAL + 1);
       const target = still ? 0 : clamp(-root.getBoundingClientRect().top / vh, 0, TOTAL);
       if (s === null && target > 0.5) scene?.skipIntro();
       // Saltos grandes (âncora, recarregar no meio) não passam pela cena inteira
@@ -180,8 +194,9 @@ export function TechStory({ copy, lang, motion, dark, loaderDone, onNavigate, on
           el.classList.add('in');
           return;
         }
-        iris(el, smooth(t[i]), scene ? scene.focus(i) : [0, 0]);
         const gone = i < N - 1 ? t[i + 1] : clamp(dive * 2.2);
+        // Painel já coberto pelo seguinte não precisa ser desenhado
+        iris(el, i < N - 1 && gone >= 1 ? 0 : smooth(t[i]), scene ? scene.focus(i) : [0, 0]);
         const k = gone * gone;
         body.style.transform = `scale(${(0.86 + 0.14 * smooth(t[i]) + k * 1.5).toFixed(4)})`;
         body.style.opacity = clamp(1 - gone * 1.7).toFixed(3);
@@ -194,6 +209,7 @@ export function TechStory({ copy, lang, motion, dark, loaderDone, onNavigate, on
         const k = t[0];
         heroRef.current.style.transform = still ? '' : `scale(${(1 + k * k * 2.2).toFixed(4)})`;
         heroRef.current.style.opacity = still ? '' : clamp(1 - k * 2.1).toFixed(3);
+        heroRef.current.style.visibility = !still && k > 0.5 ? 'hidden' : '';
       }
       // De perto a placa ocupa a tela toda: some no lado do texto para ele continuar legível
       const fade = still || W < 961 ? 0 : smooth(t[3]) * (1 - clamp(dive * 3));
@@ -201,6 +217,8 @@ export function TechStory({ copy, lang, motion, dark, loaderDone, onNavigate, on
         ? `linear-gradient(90deg, rgba(0,0,0,${(1 - fade).toFixed(3)}) 20%, #000 ${t[4] > 0.5 ? 46 : 36}%)`
         : 'none';
       iris(exitRef.current, still ? 0 : smooth(exit), [0, 0]);
+      // No celular a próxima seção já está atrás do círculo e aparece junto com ele
+      if (intro) intro.style.opacity = still || !(W <= 960 || W / H <= 0.85) ? '' : smooth(clamp((exit - 0.4) / 0.5)).toFixed(3);
 
       let idx = -1;
       t.forEach((v, i) => {
@@ -218,8 +236,9 @@ export function TechStory({ copy, lang, motion, dark, loaderDone, onNavigate, on
           scene.resize(W, H);
         }
         if (still) scene.skipIntro();
-        scene.measure(ms);
-        const anchors = exit < 1 ? scene.frame(still ? 0 : dt, { ready: readyRef.current, t, dive, elapsed: ms / 1000 }) : null;
+        if (readyRef.current) scene.measure(ms);
+        // Durante o carregamento a capa fica parada: a placa de vídeo está preparando o resto
+        const anchors = exit < 1 && (readyRef.current || still) ? scene.frame(still ? 0 : dt, { ready: readyRef.current, t, dive, elapsed: ms / 1000 }) : null;
         drawParts(anchors, still ? 0 : smooth(clamp(t[0] * 2 - 1)) * (1 - clamp(t[1] * 4)));
       }
     };
@@ -227,6 +246,7 @@ export function TechStory({ copy, lang, motion, dark, loaderDone, onNavigate, on
 
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
+      if (!visible && intro) intro.style.opacity = '';
     });
     io.observe(root);
 
@@ -277,6 +297,7 @@ export function TechStory({ copy, lang, motion, dark, loaderDone, onNavigate, on
     }
 
     return () => {
+      cancel();
       cancelAnimationFrame(raf);
       io.disconnect();
       pin.removeEventListener('pointermove', onMove);
@@ -299,7 +320,7 @@ export function TechStory({ copy, lang, motion, dark, loaderDone, onNavigate, on
       panelsRef.current[i]?.scrollIntoView();
       return;
     }
-    const y = rootRef.current.getBoundingClientRect().top + window.scrollY + window.innerHeight * restAt(i);
+    const y = rootRef.current.getBoundingClientRect().top + window.scrollY + (rootRef.current.offsetHeight / (TOTAL + 1)) * restAt(i);
     if (lenisRef?.current) lenisRef.current.scrollTo(y, { duration: 1.6 });
     else window.scrollTo({ top: y, behavior: 'smooth' });
   };

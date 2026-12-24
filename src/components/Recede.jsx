@@ -19,6 +19,8 @@ export function Recede({ motion, children }) {
       const vh = window.innerHeight;
       const r = wrapRef.current.getBoundingClientRect();
       const p = clamp((vh - r.bottom) / vh);
+      // Avisa antes: criar a camada bem na hora do movimento deixava pedaços em branco no iPhone
+      inner.style.willChange = p < 1 && r.bottom < vh * 1.6 ? 'transform, opacity' : '';
       if (p <= 0 || p >= 1) {
         inner.style.transform = '';
         inner.style.opacity = '';

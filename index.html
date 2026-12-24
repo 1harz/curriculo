@@ -29,7 +29,13 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Aparece antes do JavaScript chegar; o React continua a contagem a partir daqui -->
+      <div class="loader" aria-hidden="true">
+        <p class="ld-name"><span>Raul</span><span>Falluh</span></p>
+        <p class="ld-count"><span>0</span></p>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

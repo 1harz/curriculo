@@ -12,9 +12,11 @@ export function VelocityBand({ items, motion }) {
     let boost = 0;
     let dir = 1;
     let raf = 0;
+    let near = false;
 
     function tick() {
       raf = requestAnimationFrame(tick);
+      if (!near) return;
       const y = window.scrollY;
       const dy = y - lastY;
       lastY = y;
@@ -34,7 +36,15 @@ export function VelocityBand({ items, motion }) {
     }
 
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const io = new IntersectionObserver(([e]) => {
+      near = e.isIntersecting;
+      lastY = window.scrollY;
+    });
+    io.observe(track.parentElement);
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
   }, [motion, items]);
 
   const chunk = (

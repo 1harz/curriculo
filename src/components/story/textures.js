@@ -101,6 +101,9 @@ const SCREENS = [
   { file: 'agent.py', lines: ['> objetivo: conferir notas do dia', '', 'agente  → planejando 3 passos', 'tool    → buscar_documentos()', 'tool    → validar_xml()', 'tool    → gerar_relatorio()', '', '✓ concluído sem pendências', '> _'] },
 ];
 
+/** Quantas letras a página tem: a partir daí digitar mais não muda o desenho */
+export const screenLength = (index) => (SCREENS[index] || SCREENS[0]).lines.reduce((n, line) => n + line.length + 1, 0);
+
 export function drawScreen(ctx, index, chars, blink) {
   const s = SCREENS[index] || SCREENS[0];
   ctx.fillStyle = '#0d0f15';

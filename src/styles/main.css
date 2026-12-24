@@ -495,7 +495,7 @@ html.dark .tgl-knob::after { animation: tglStar 2.6s ease-in-out infinite; }
 .rl { display: inline-block; white-space: pre; will-change: transform, filter, opacity; transition: translate .5s var(--ease); }
 
 /* ============ Intro Scroll-Fill Statement ============ */
-.intro { position: relative; height: 200vh; overflow-x: clip; }
+.intro { --run: 200; --lead: 0; position: relative; height: calc((var(--run) + var(--lead)) * 1vh); overflow-x: clip; }
 .intro-pin {
   position: sticky; top: 0; height: 100vh; height: 100svh;
   display: grid; place-items: center; padding: 60px var(--gut);
@@ -888,7 +888,7 @@ html.dark .form-status.err { color: #f58b7e; }
 @media (max-width: 600px) {
   :root { --sec: clamp(96px, 14vh, 140px); }
   .role, .foot-title { font-size: 12.2vw; line-height: .92; }
-  .intro { height: 170vh; }
+  .intro { --run: 170; }
   .statement { text-align: left; max-width: none; }
   .pool-foot .city { display: none; }
   .hint { bottom: calc(116px + env(safe-area-inset-bottom)); }
@@ -943,3 +943,6 @@ div.more-tile .more-go { opacity: .6; }
 html.dark .field input[aria-invalid='true'], html.dark .field textarea[aria-invalid='true'] { border-bottom-color: #f58b7e; }
 .field-err { font-size: 12.5px; color: #b9382c; }
 html.dark .field-err { color: #f58b7e; }
+
+/* Telas de toque: o desfoque sobre um fundo quase liso custa caro e não aparece */
+@media (hover: none), (pointer: coarse) { .more-go { backdrop-filter: none; } }

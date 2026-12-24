@@ -21,7 +21,9 @@ export function IntroStatement({ statement, motion }) {
       queued = false;
       const vh = window.innerHeight;
       const r = section.getBoundingClientRect();
-      const p = motion ? clamp(-r.top / Math.max(1, r.height - vh), 0, 1) : 1;
+      // No celular a seção começa antes, escondida atrás da cena 3D: esse trecho não conta
+      const lead = (parseFloat(getComputedStyle(section).getPropertyValue('--lead')) || 0) * vh * 0.01;
+      const p = motion ? clamp((-r.top - lead) / Math.max(1, r.height - vh - lead), 0, 1) : 1;
       const wordEls = wordsRef.current.filter(Boolean);
       const k = clamp(p / 0.72, 0, 1) * (wordEls.length + 1);
       wordEls.forEach((w, i) => {

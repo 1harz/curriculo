@@ -3,7 +3,9 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { AREAS } from './areas';
 import { DIVE, HERO, STAGES } from './stages';
 import { GLOW, buildMachine, texFrom } from './machine';
-import { CARD_COUNT, CARD_PAD, atlas, cardTexture, drawScreen, seeded } from './textures';
+import { calibrate, createGovernor } from '../../lib/quality';
+import { within } from '../../lib/warmup';
+import { CARD_COUNT, CARD_PAD, atlas, cardTexture, drawScreen, screenLength, seeded } from './textures';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = THREE.MathUtils.lerp;
@@ -95,9 +97,16 @@ function buildAir() {
   return { points, u };
 }
 
-export function createStoryScene({ backCanvas, frontCanvas, dark = false }) {
+/** Resolução em cada nível de qualidade; a partir do segundo a sombra também sai */
+const RATIOS = [1, 0.85, 0.7, 0.55];
+// Acima disto por quadro o aparelho não chega a 60 quadros por segundo com folga
+const BUDGET = 12;
+
+/** step(0..1) informa o avanço da montagem e devolve a tela ao navegador entre os pedaços */
+export async function createStoryScene({ backCanvas, frontCanvas, dark = false, step = async () => {} }) {
   const small = Math.min(window.innerWidth, window.innerHeight) < 640;
   const pinned = new URLSearchParams(window.location.search).get('quality') === 'high';
+  await step(0.02);
   const back = makeRenderer(backCanvas, 1.25);
   const front = makeRenderer(frontCanvas, small ? 1.5 : 1.75);
   front.toneMapping = THREE.ACESFilmicToneMapping;
@@ -113,8 +122,9 @@ export function createStoryScene({ backCanvas, frontCanvas, dark = false }) {
   scene.add(camera);
 
   const pmrem = new THREE.PMREMGenerator(front);
-  const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  const machine = buildMachine(env, small);
+  let env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  await step(0.08);
+  const machine = await buildMachine(env, small, (p) => step(0.08 + p * 0.42));
   scene.add(machine.root);
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x202028, 0.5));
@@ -164,14 +174,17 @@ export function createStoryScene({ backCanvas, frontCanvas, dark = false }) {
   });
 
   let isDark = dark;
-  function paint() {
-    cards.forEach((c) => {
-      c.mesh.material.map?.dispose();
-      c.mesh.material.map = texFrom(cardTexture(c.index % CARD_COUNT, isDark, c.slot[4]));
-      c.mesh.material.needsUpdate = true;
-    });
+  function paintCard(c) {
+    c.mesh.material.map?.dispose();
+    c.mesh.material.map = texFrom(cardTexture(c.index % CARD_COUNT, isDark, c.slot[4]));
+    c.mesh.material.needsUpdate = true;
   }
-  paint();
+  const paint = () => cards.forEach(paintCard);
+  for (const c of cards) {
+    paintCard(c);
+    back.initTexture(c.mesh.material.map);
+    await step(0.5 + (c.index / cards.length) * 0.12);
+  }
 
   let W = 1;
   let H = 1;
@@ -192,21 +205,12 @@ export function createStoryScene({ backCanvas, frontCanvas, dark = false }) {
   }
 
   /* Qualidade adaptativa: se a máquina não acompanha, reduz sombra e resolução */
-  let slow = 0;
-  let level = 0;
-  function measure(ms) {
-    if (pinned || document.hidden || ms > 400) return;
-    slow = slow * 0.95 + (ms > 24 ? 0.05 : 0);
-    if (slow < 0.6 || level > 3) return;
-    slow = 0;
-    level += 1;
-    if (level === 1) {
-      key.castShadow = false;
-      key.shadow.mapSize.set(1024, 1024);
-    }
-    front.setPixelRatio(Math.max(0.75, front.getPixelRatio() * 0.82));
-    front.setSize(W, H, false);
-  }
+  const ratios = [back, front].map((r) => r.getPixelRatio());
+  const governor = createGovernor(RATIOS.length - 1, (v) => {
+    key.castShadow = !small && v === 0;
+    [back, front].forEach((r, i) => r.setPixelRatio(Math.min(ratios[i], Math.max(0.8, ratios[i] * RATIOS[v]))));
+  });
+  if (pinned) governor.lock();
 
   const pointer = new THREE.Vector2(9, 9);
   const eased = new THREE.Vector2();
@@ -227,13 +231,21 @@ export function createStoryScene({ backCanvas, frontCanvas, dark = false }) {
   let chars = 0;
   let screenArea = -1;
   let lastDraw = 0;
+  let drawn = '';
   let nextKey = 0;
   let wave = 99;
   let travel = 0;
   const anchorsOut = machine.anchors.map(() => ({ x: 0, y: 0 }));
+  /** Só redesenha e reenvia a tela do notebook quando algo nela mudou */
+  function showScreen(page, count, blink) {
+    const id = `${page}|${Math.min(count, screenLength(page))}|${blink}`;
+    if (id === drawn) return;
+    drawn = id;
+    drawScreen(machine.screenCanvas.getContext('2d'), page, count, blink);
+    machine.screenTex.needsUpdate = true;
+  }
   // A tela já nasce desenhada: enquanto as peças chegam ela não fica apagada
-  drawScreen(machine.screenCanvas.getContext('2d'), 0, 0, true);
-  machine.screenTex.needsUpdate = true;
+  showScreen(0, 0, true);
 
   function push(nx, ny, power = 1) {
     cards.forEach((c) => {
@@ -404,7 +416,7 @@ export function createStoryScene({ backCanvas, frontCanvas, dark = false }) {
       g.visible = p > 0.01 && cam.lift[i] > -2.3 && (i < 3 || cam.lift[i] < (i === 4 ? 3.55 : 3.15));
     });
     machine.lid.rotation.x = lerp(rad(90), rad(90 - cam.lid), smoother(clamp((intro - 0.36) / 0.32)));
-    drawKeys(dt, on(0), idx === 0 || idx === 2);
+    if (machine.layers[4].visible) drawKeys(dt, on(0), idx === 0 || idx === 2);
 
     /* camadas que saem da tela */
     const out = cam.layers * (t[1] > 0 ? 1 : 0);
@@ -469,16 +481,13 @@ export function createStoryScene({ backCanvas, frontCanvas, dark = false }) {
     }
     if (idx <= 2) {
       const page = idx === 2 ? 1 : 0;
-      const g2 = machine.screenCanvas.getContext('2d');
       if (dt === 0) {
-        drawScreen(g2, page, 999, false);
-        machine.screenTex.needsUpdate = true;
+        showScreen(page, Infinity, false);
       } else if (intro > 0.72) {
         chars += dt * 75;
         if (time - lastDraw > 0.07) {
           lastDraw = time;
-          drawScreen(g2, page, idx === 1 ? 999 : Math.floor(chars), Math.floor(time * 2) % 2 === 0);
-          machine.screenTex.needsUpdate = true;
+          showScreen(page, idx === 1 ? Infinity : Math.floor(chars), Math.floor(time * 2) % 2 === 0);
         }
       }
     }
@@ -494,10 +503,70 @@ export function createStoryScene({ backCanvas, frontCanvas, dark = false }) {
     return anchorsOut;
   }
 
+  /* O navegador pode descartar a cena quando falta memória; ao voltar, o reflexo precisa ser refeito */
+  const onRestored = () => {
+    env = new THREE.PMREMGenerator(front).fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.traverse((o) => {
+      if (o.material?.envMap) o.material.envMap = env;
+    });
+  };
+  frontCanvas.addEventListener('webglcontextrestored', onRestored);
+
+  /**
+   * Aquecimento, antes de a página abrir: compila todos os efeitos, envia as texturas para a
+   * placa de vídeo passando por cada etapa do roteiro e escolhe a qualidade que o aparelho aguenta.
+   */
+  async function warm() {
+    const at = (n, dive = 0) => ({ ready: false, t: STAGES.map((_, i) => (i < n ? 1 : 0)), dive });
+    const compile = async (renderer, sc, cam3) => {
+      const off = [];
+      sc.traverse((o) => {
+        if (!o.visible) off.push(o);
+      });
+      off.forEach((o) => (o.visible = true));
+      const wait = renderer.compileAsync(sc, cam3);
+      off.forEach((o) => (o.visible = false));
+      await within(wait, 6000);
+    };
+    [backCanvas, frontCanvas].forEach((c) => (c.style.opacity = '0'));
+    intro = 1;
+    frame(0, at(0));
+    await step(0.66);
+    await compile(back, backScene, backCam);
+    await compile(front, scene, camera);
+    await step(0.76);
+    if (key.castShadow) {
+      // A versão sem sombra também fica pronta, para a troca de qualidade não travar no meio da rolagem
+      key.castShadow = false;
+      await compile(front, scene, camera);
+      frame(0, at(2));
+      key.castShadow = true;
+    }
+    const stops = [at(1), at(2), at(3), at(4), at(5), at(5, 0.4), at(5, 0.75)];
+    for (let i = 0; i < stops.length; i++) {
+      frame(0, stops[i]);
+      await step(0.8 + (i / stops.length) * 0.12);
+    }
+    if (!pinned) {
+      await calibrate({
+        governor, max: RATIOS.length - 1, budget: BUDGET, gl: front.getContext(),
+        draw: () => frame(0, stops[2]),
+        pause: () => step(0.95),
+      });
+    }
+    intro = 0;
+    screenArea = -1;
+    frame(0, at(0));
+    showScreen(0, 0, true);
+    [backCanvas, frontCanvas].forEach((c) => (c.style.opacity = ''));
+    await step(1);
+  }
+
   return {
     resize,
     frame,
-    measure,
+    warm,
+    measure: governor.sample,
     push,
     focus: (i) => (narrow ? (STAGES[i] || DIVE).mShift : (STAGES[i] || DIVE).shift),
     skipIntro() {
@@ -529,6 +598,7 @@ export function createStoryScene({ backCanvas, frontCanvas, dark = false }) {
       dragging = false;
     },
     destroy() {
+      frontCanvas.removeEventListener('webglcontextrestored', onRestored);
       [backScene, scene].forEach((s) =>
         s.traverse((o) => {
           o.geometry?.dispose();

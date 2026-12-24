@@ -1,6 +1,8 @@
 /* ===== Capa + áreas (cena 3D controlada pela rolagem) ===== */
 .story { position: relative; height: calc((var(--total) + 1) * 100vh); background: var(--bg); }
-.st-pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; touch-action: pan-y; }
+.st-pin { position: sticky; top: 0; height: 100vh; height: 100lvh; min-height: 560px; overflow: hidden; touch-action: pan-y; --bar: 0px; }
+/* A cena ocupa a tela inteira mesmo quando a barra do navegador some; --bar é a altura dela enquanto aparece */
+@supports (height: 100dvh) { .story:not(.flat) .st-pin { --bar: calc(100lvh - 100dvh); } }
 .st-back, .st-front { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .st-back { z-index: 1; }
 .st-front { z-index: 4; pointer-events: none; }
@@ -19,7 +21,7 @@
 @keyframes stOut { from { transform: none; } to { transform: translateY(-115%); } }
 
 .st-foot {
-  position: absolute; left: var(--gut); right: var(--gut); bottom: calc(clamp(20px, 3vw, 40px) + env(safe-area-inset-bottom));
+  position: absolute; left: var(--gut); right: var(--gut); bottom: calc(clamp(20px, 3vw, 40px) + var(--bar) + env(safe-area-inset-bottom));
   display: flex; justify-content: flex-start; align-items: flex-end; gap: clamp(20px, 5vw, 80px);
   font-size: var(--t-label); letter-spacing: .1em; text-transform: uppercase; line-height: 1.6;
 }
@@ -53,7 +55,7 @@
 .st-panel.in .st-info li { opacity: 1; transform: none; }
 
 .st-card {
-  position: absolute; z-index: 5; right: var(--gut); bottom: calc(132px + env(safe-area-inset-bottom));
+  position: absolute; z-index: 5; right: var(--gut); bottom: calc(132px + var(--bar) + env(safe-area-inset-bottom));
   display: flex; gap: 12px; width: 320px; padding: 6px; border-radius: 8px;
   background: #f4f4f2; color: #16161a; text-decoration: none; box-shadow: 0 18px 50px rgba(0,0,0,.18);
   transition: transform .4s var(--ease);
@@ -72,7 +74,7 @@
 @keyframes stSwap { from { opacity: 0; transform: translateY(10px); } }
 
 .st-tabs {
-  position: absolute; z-index: 5; left: var(--gut); bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateY(16px);
+  position: absolute; z-index: 5; left: var(--gut); bottom: calc(26px + var(--bar) + env(safe-area-inset-bottom)); transform: translateY(16px);
   display: flex; gap: 22px; color: #fff; opacity: 0; visibility: hidden; transition: opacity .4s, transform .5s var(--ease), visibility .4s;
 }
 .story.in-area .st-tabs { opacity: 1; visibility: visible; transform: none; }
@@ -89,6 +91,9 @@
 .st-parts li { position: absolute; left: 0; top: 0; display: grid; gap: 2px; white-space: nowrap; }
 .st-parts b { font-weight: 500; font-size: 16px; line-height: 1.1; }
 .st-parts span { font-family: var(--mono); font-size: 11px; line-height: 1.35; opacity: .7; }
+
+/* Camada própria: o círculo que abre vira só um recorte, sem redesenhar o painel a cada quadro */
+.st-panel, .st-exit { transform: translateZ(0); }
 
 /* Saída: o centro do chip abre para a próxima seção */
 .st-exit { position: absolute; inset: 0; z-index: 6; background: var(--bg); visibility: hidden; pointer-events: none; }
@@ -112,7 +117,7 @@
 
 @media (max-width: 960px), (max-aspect-ratio: 85/100) {
   .st-head { top: 14%; font-size: min(13.4vw, 13vh); }
-  .st-foot { flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .st-foot { flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; bottom: calc(84px + var(--bar) + env(safe-area-inset-bottom)); }
   .st-hint { display: none; }
   .st-kicker { top: 10%; }
   .st-title { top: 13%; font-size: min(14vw, 12vh, calc(130vw / var(--len, 6))); }
@@ -120,10 +125,12 @@
   .story.flat .st-info { bottom: 10%; top: auto; }
   .st-info p { font-size: 14px; margin: 0; }
   .st-info ul { display: none; }
-  .st-card { left: var(--gut); right: var(--gut); width: auto; bottom: calc(82px + env(safe-area-inset-bottom)); }
+  .st-card { left: var(--gut); right: var(--gut); width: auto; bottom: calc(82px + var(--bar) + env(safe-area-inset-bottom)); }
   .story:not(.in-area) .st-card { display: none; }
   .st-thumb { width: 72px; height: 72px; }
-  .st-tabs { left: var(--gut); right: var(--gut); gap: 10px; transform: translateY(16px); bottom: calc(12px + env(safe-area-inset-bottom)); padding: 0 12px 8px; border-radius: 10px; background: rgba(8,9,14,.5); }
+  .st-tabs { left: var(--gut); right: var(--gut); gap: 10px; transform: translateY(16px); bottom: calc(12px + var(--bar) + env(safe-area-inset-bottom)); padding: 0 12px 8px; border-radius: 10px; background: rgba(8,9,14,.5); }
   .story.in-area .st-tabs { transform: none; }
   .st-tabs button { min-width: 0; flex: 1 1 auto; font-size: 10px; letter-spacing: .04em; }
+  /* A frase de introdução já espera atrás da cena e aparece dentro do círculo, sem tela vazia no meio */
+  .story:not(.flat) + .intro { --lead: 45; margin-top: calc((100 + var(--lead)) * -1vh); pointer-events: none; }
 }

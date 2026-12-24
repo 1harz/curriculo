@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { calibrate, createGovernor } from '../../lib/quality';
+import { within } from '../../lib/warmup';
 import { DEFAULT_PORTAL, PORTALS } from './portals';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -24,6 +26,8 @@ const apply = (m, x, y) => {
 };
 
 const area = (q) => Math.abs(q.reduce((s, p, i) => s + p[0] * q[(i + 1) % 4][1] - q[(i + 1) % 4][0] * p[1], 0)) / 2;
+// Resolução em cada nível de qualidade
+const RATIOS = [1, 0.8, 0.65];
 const UNIT = [[0, 0], [1, 0], [1, 1], [0, 1]];
 
 /**
@@ -38,15 +42,20 @@ export function createZoomStage(canvas, items) {
 
   const blank = new THREE.DataTexture(new Uint8Array([24, 25, 30, 255]), 1, 1);
   blank.needsUpdate = true;
-  const loader = new THREE.TextureLoader();
   const IMG = 0;
   const PAPER = 1;
   const CLEAR = 2;
+  let gone = false;
   const levels = [
     { kind: CLEAR, tex: blank, screen: false },
     ...items.map((it) => {
       const lv = { kind: IMG, tex: blank, portal: PORTALS[it.id] || DEFAULT_PORTAL };
-      loader.load(it.image, (t) => {
+      const img = new Image();
+      img.src = it.image;
+      lv.loading = img.decode().then(() => {
+        if (gone) return;
+        const t = new THREE.Texture(img);
+        t.needsUpdate = true;
         t.anisotropy = 4;
         t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
         lv.tex = t;
@@ -58,6 +67,7 @@ export function createZoomStage(canvas, items) {
           lv.portal = { size: [iw, ih], base: [0, 0, iw, ih], quad: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], screen: true };
           if (W > 1) resize(W, H, gate);
         }
+        renderer.initTexture(t);
       });
       return lv;
     }),
@@ -70,7 +80,7 @@ export function createZoomStage(canvas, items) {
     uKind: { value: new THREE.Vector3() }, uBez: { value: new THREE.Vector2() }, uLod: { value: new THREE.Vector3() },
     uV: { value: new THREE.Matrix3() }, uQ1: { value: new THREE.Matrix3() }, uQ2: { value: new THREE.Matrix3() },
     uHas: { value: new THREE.Vector2() }, uFill: { value: 1 }, uC: { value: new THREE.Vector2(0.5, 0.5) }, uBlur: { value: 0 },
-    uPaper: { value: new THREE.Color() }, uShade: { value: 0 }, uTime: { value: 0 }, uPortrait: { value: 0 }, uAsp: { value: 1.6 },
+    uPaper: { value: new THREE.Color() }, uShade: { value: 0 }, uTime: { value: 0 }, uPortrait: { value: 0 }, uAsp: { value: 1.6 }, uTaps: { value: 7 },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms: u,
@@ -79,7 +89,7 @@ export function createZoomStage(canvas, items) {
     vertexShader: 'varying vec2 vS; void main(){ vS=vec2(uv.x,1.-uv.y); gl_Position=vec4(position.xy,0.,1.); }',
     fragmentShader: `
       uniform sampler2D tA,tB,tC; uniform vec4 cA,cB,cC; uniform vec3 uKind,uLod,uPaper; uniform vec2 uBez,uHas,uC;
-      uniform mat3 uV,uQ1,uQ2; uniform float uFill,uBlur,uShade,uTime,uPortrait,uAsp; varying vec2 vS;
+      uniform mat3 uV,uQ1,uQ2; uniform int uTaps; uniform float uFill,uBlur,uShade,uTime,uPortrait,uAsp; varying vec2 vS;
       vec4 tx(sampler2D t,vec4 c,vec2 n,float lod,float kind){
         if(kind>1.5) return vec4(0.); if(kind>.5) return vec4(uPaper,1.);
         vec2 uv=c.xy+n*c.zw; return vec4(textureLod(t,vec2(uv.x,1.-uv.y),lod).rgb,1.); }
@@ -99,8 +109,9 @@ export function createZoomStage(canvas, items) {
       void main(){
         vec2 d=vS-uC; vec4 acc=vec4(0.);
         float j=hash(gl_FragCoord.xy+fract(uTime)*61.)-.5;
-        const int N=7;
-        for(int i=0;i<N;i++){ float k=(float(i)+j)/float(N)-.5; vec2 o=d*k*uBlur;
+        // Parado não há borrão: uma leitura basta e o resultado é o mesmo
+        int N=uBlur<.002?1:uTaps;
+        for(int i=0;i<N;i++){ float k=(float(i)+j)/float(N)-.5; vec2 o=N==1?vec2(0.):d*k*uBlur;
           vec4 x=look(vS+o);
           acc.g+=x.g; acc.a+=x.a;
           acc.r+=x.r; acc.b+=x.b; }
@@ -123,16 +134,23 @@ export function createZoomStage(canvas, items) {
   let W = 1;
   let H = 1;
   let gate = [0.33, 0.33, 0.34, 0.34];
+  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  let scale = 1;
+  const governor = createGovernor(RATIOS.length - 1, (v) => {
+    scale = RATIOS[v];
+    renderer.setPixelRatio(ratio * scale);
+  });
 
   /** gateRect: janela da página [x, y, w, h] em fração da tela */
   function resize(w, h, gateRect) {
     W = w;
     H = h;
     gate = gateRect;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(ratio * scale);
     renderer.setSize(W, H, false);
     u.uAsp.value = W / H;
     u.uPortrait.value = W / H < 0.85 ? 1 : 0;
+    u.uTaps.value = W / H < 0.85 ? 5 : 7;
     levels.forEach((lv) => {
       if (!lv.portal) return;
       const { size, base, quad } = lv.portal;
@@ -211,10 +229,24 @@ export function createZoomStage(canvas, items) {
     return { page: k === 0 ? { s, x: -quad[0][0] * s * W, y: -quad[0][1] * s * H } : null, corner: [corner[0] * W, corner[1] * H] };
   }
 
+  /** Espera as fotos chegarem, compila o efeito e mede o aparelho antes de a página abrir */
+  async function warm(step, paper) {
+    const photos = levels.filter((l) => l.loading);
+    let n = 0;
+    await Promise.all(photos.map((l) => within(l.loading, 6000).then(() => step((++n / photos.length) * 0.8))));
+    const draw = () => render({ pos: 1.6, blur: 0.12, shade: 1, time: 0, mx: 0, my: 0, paper });
+    draw();
+    await step(0.9);
+    await calibrate({ governor, max: RATIOS.length - 1, budget: 9, gl: renderer.getContext(), draw, pause: () => step(0.95) });
+  }
+
   return {
     resize,
     render,
+    warm,
+    measure: governor.sample,
     destroy() {
+      gone = true;
       levels.forEach((l) => l.tex.dispose());
       mesh.geometry.dispose();
       mat.dispose();

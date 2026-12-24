@@ -322,7 +322,7 @@ function buildNet() {
 }
 
 /** Monta o computador inteiro. Cada camada é um grupo que se move sozinho. */
-export function buildMachine(env, low) {
+export async function buildMachine(env, low, step) {
   const std = (color, metalness, roughness, extra) => new THREE.MeshStandardMaterial({ color, metalness, roughness, envMap: env, ...extra });
   const mats = {
     alu: std(0xb9bdc6, 0.9, 0.32),
@@ -360,6 +360,8 @@ export function buildMachine(env, low) {
   for (let i = 0; i < 26; i++) put(base, new RoundedBoxGeometry(0.045, 0.004, 0.42, 1, 0.002), mats.dark, -1.2 + i * 0.096, -0.054, -0.5);
   [[-1.4, -0.9], [1.4, -0.9], [-1.4, 0.9], [1.4, 0.9]].forEach(([x, z]) => put(base, new THREE.CylinderGeometry(0.06, 0.06, 0.03, 24), mats.dark, x, -0.04, z));
 
+  await step(0.1);
+
   /* energia */
   const power = layer();
   const batTex = texFrom(batteryTexture());
@@ -371,6 +373,8 @@ export function buildMachine(env, low) {
   });
   [-1.42, 1.42].forEach((x) => put(power, new RoundedBoxGeometry(0.12, 0.05, 0.6, 3, 0.02), mats.metal, x, -0.03, 0.7));
 
+  await step(0.15);
+
   /* placa */
   const boardLayer = layer();
   const board = buildBoard(mats, env, low);
@@ -379,6 +383,8 @@ export function buildMachine(env, low) {
   const net = buildNet();
   net.group.position.set(0, -0.02, PCB.chipZ);
   boardLayer.add(net.group);
+
+  await step(0.55);
 
   /* refrigeração */
   const cooling = layer();
@@ -406,6 +412,8 @@ export function buildMachine(env, low) {
   fins.castShadow = true;
   cooling.add(fins);
 
+  await step(0.7);
+
   /* teclado + tela */
   const upper = layer();
   put(upper, slab(roundRect(3.2, 2.2, 0.14), 0.036, 0.008), mats.alu, 0, 0.018, 0);
@@ -428,6 +436,8 @@ export function buildMachine(env, low) {
   const hinge = put(upper, new THREE.CylinderGeometry(0.04, 0.04, 2.6, 24).rotateZ(Math.PI / 2), mats.dark, 0, 0.055, -1.07);
   hinge.castShadow = false;
 
+  await step(0.8);
+
   const lid = new THREE.Group();
   lid.position.set(0, 0.07, -1.07);
   upper.add(lid);
@@ -438,8 +448,11 @@ export function buildMachine(env, low) {
   glass.position.set(0, 1.07, -0.0105);
   lid.add(glass);
   const canvas = document.createElement('canvas');
-  canvas.width = SCREEN_W;
-  canvas.height = SCREEN_H;
+  // No celular a tela do notebook aparece pequena: menos pixels para reenviar enquanto o código é digitado
+  const screenScale = low ? 0.625 : 1;
+  canvas.width = SCREEN_W * screenScale;
+  canvas.height = SCREEN_H * screenScale;
+  canvas.getContext('2d').scale(screenScale, screenScale);
   const screenTex = texFrom(canvas);
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.875), new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
   screen.position.set(0, 1.09, -0.007);
@@ -451,6 +464,8 @@ export function buildMachine(env, low) {
   emblem.rotation.y = Math.PI;
   emblem.position.set(0, 1.07, -0.06);
   lid.add(emblem);
+
+  await step(0.9);
 
   const accent = AREAS[0].accent;
   const sheets = [dbLayer(accent), apiLayer(accent), uiLayer(accent)].map((c, i) => {

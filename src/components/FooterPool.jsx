@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createInkSimulation } from '../lib/inkEngine';
+import { enqueue } from '../lib/warmup';
 import { RollText } from './RollText';
 import { MagneticPill } from './MagneticPill';
 import { CONTACT } from '../data/content';
@@ -17,6 +18,7 @@ export function FooterPool({
   const hostRef = useRef(null);
   const canvasRef = useRef(null);
   const simRef = useRef(null);
+  const [round, setRound] = useState(0);
   const [hintGone, setHintGone] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyStatus, setCopyStatus] = useState('');
@@ -26,33 +28,37 @@ export function FooterPool({
     const host = hostRef.current;
     if (!canvas || !host) return;
 
-    const sim = createInkSimulation(
-      canvas,
-      host,
-      [
-        [0.22, 0.7, 0.9, 0.003, -0.003],
-        [0.8, 0.3, 0.8, -0.004, 0.002],
-        [0.5, 0.12, 0.6, 0, 0.003],
-      ],
-      {
-        onInteract: () => {
-          setTimeout(() => setHintGone(true), 2400);
-        },
-        onDrop: (nx, ny) => {
-          onEmitDrop?.('foot', nx, ny);
-        },
-      }
-    );
-
-    simRef.current = sim;
-    if (poolRef) poolRef.current = sim;
+    let sim = null;
+    const cancel = enqueue(1, async () => {
+      sim = createInkSimulation(
+        canvas,
+        host,
+        [
+          [0.22, 0.7, 0.9, 0.003, -0.003],
+          [0.8, 0.3, 0.8, -0.004, 0.002],
+          [0.5, 0.12, 0.6, 0, 0.003],
+        ],
+        {
+          onInteract: () => {
+            setTimeout(() => setHintGone(true), 2400);
+          },
+          onDrop: (nx, ny) => {
+            onEmitDrop?.('foot', nx, ny);
+          },
+          onRestored: () => setRound((n) => n + 1),
+        }
+      );
+      simRef.current = sim;
+      if (poolRef) poolRef.current = sim;
+    });
 
     return () => {
+      cancel();
       sim?.destroy();
       simRef.current = null;
       if (poolRef) poolRef.current = null;
     };
-  }, [onEmitDrop, poolRef]);
+  }, [onEmitDrop, poolRef, round]);
 
   useEffect(() => {
     simRef.current?.setMotion(motion);

@@ -24,7 +24,8 @@ export function CapabilitiesAndTimeline({ copy, motion }) {
         el.classList.remove('wait');
         io.disconnect();
       },
-      { threshold: 0.2 }
+      // No celular a lista é bem mais alta que a tela: esperar 20% dela deixava um vazio no lugar
+      window.matchMedia('(max-width: 1100px)').matches ? { threshold: 0 } : { threshold: 0.2 }
     );
     io.observe(el);
     return () => io.disconnect();

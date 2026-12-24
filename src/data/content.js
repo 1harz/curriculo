@@ -100,7 +100,7 @@ export const COPY = {
           "status": "Em produção",
           "line": "Sistema logístico completo, com atuação em todas as frentes: da análise de requisitos e da primeira linha de código até o deploy.",
           "cta": "Ver detalhes",
-          "image": "./images/projetos/wolfex.jpg",
+          "image": "./images/projetos/wolfex.webp",
           "year": "2025 até hoje",
           "context": "MH Gestão Empresarial | Braslog",
           "highlights": [
@@ -134,7 +134,7 @@ export const COPY = {
           "status": "",
           "line": "Modernização de uma empresa pioneira em climatização em Brasília: site, marca e sistema de ordens de serviço com IA.",
           "cta": "Ver detalhes",
-          "image": "./images/projetos/maxfrio.jpg",
+          "image": "./images/projetos/maxfrio.webp",
           "year": "2026",
           "context": "MaxFrio Ar-Condicionado",
           "highlights": [
@@ -171,7 +171,7 @@ export const COPY = {
           "status": "No ar",
           "line": "Servidor de corridas no FiveM, do código à gestão.",
           "cta": "Ver detalhes",
-          "image": "./images/projetos/nur.jpg",
+          "image": "./images/projetos/nur.webp",
           "year": "2026 até hoje",
           "context": "Nur Racing",
           "highlights": [
@@ -202,7 +202,7 @@ export const COPY = {
           "status": "",
           "line": "Plataforma de vendas de garagem com QR Code, pagamento via Pix e aplicativo mobile.",
           "cta": "Ver detalhes",
-          "image": "./images/projetos/coisas-de-garagem.jpg",
+          "image": "./images/projetos/coisas-de-garagem.webp",
           "year": "2026",
           "context": "Coisas de Garagem",
           "highlights": [
@@ -707,7 +707,7 @@ export const COPY = {
           "status": "In production",
           "line": "A complete logistics system where I worked on every front: from requirements analysis and the first line of code to deploy.",
           "cta": "View details",
-          "image": "./images/projetos/wolfex.jpg",
+          "image": "./images/projetos/wolfex.webp",
           "year": "2025 to now",
           "context": "MH Gestão Empresarial | Braslog",
           "highlights": [
@@ -741,7 +741,7 @@ export const COPY = {
           "status": "",
           "line": "Modernizing a pioneer air conditioning company in Brasília: website, brand and an AI work order system.",
           "cta": "View details",
-          "image": "./images/projetos/maxfrio.jpg",
+          "image": "./images/projetos/maxfrio.webp",
           "year": "2026",
           "context": "MaxFrio Ar-Condicionado",
           "highlights": [
@@ -778,7 +778,7 @@ export const COPY = {
           "status": "Live",
           "line": "FiveM racing server, from code to management.",
           "cta": "View details",
-          "image": "./images/projetos/nur.jpg",
+          "image": "./images/projetos/nur.webp",
           "year": "2026 to now",
           "context": "Nur Racing",
           "highlights": [
@@ -809,7 +809,7 @@ export const COPY = {
           "status": "",
           "line": "A garage sale platform with QR codes, Pix payments and a mobile app.",
           "cta": "View details",
-          "image": "./images/projetos/coisas-de-garagem.jpg",
+          "image": "./images/projetos/coisas-de-garagem.webp",
           "year": "2026",
           "context": "Coisas de Garagem",
           "highlights": [
